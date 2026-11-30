@@ -1,0 +1,134 @@
+package cv
+
+import (
+	"adparo/internal/career"
+	"fmt"
+	"strings"
+)
+
+func ValidateLayout(d career.Data, layout LayoutFile) (errs, warnings []string) {
+	if strings.TrimSpace(layout.Name) == "" {
+		errs = append(errs, "name is required")
+	}
+	if strings.TrimSpace(layout.SummaryVariant) == "" {
+		errs = append(errs, "summary_variant is required")
+	} else if _, ok := d.Profile.Profile.Summaries[layout.SummaryVariant]; !ok {
+		errs = append(errs, fmt.Sprintf("unknown summary variant %q", layout.SummaryVariant))
+	}
+
+	seenSections := map[string]bool{}
+	for _, section := range layout.Sections {
+		if !sectionNames[section] {
+			errs = append(errs, "unknown section "+section)
+			continue
+		}
+		if seenSections[section] {
+			errs = append(errs, "duplicate section "+section)
+		}
+		seenSections[section] = true
+	}
+
+	categoryGroup := map[string]string{}
+	for _, group := range layout.SkillGroups {
+		if strings.TrimSpace(group.Label) == "" {
+			errs = append(errs, "skill group label is required")
+		}
+		if len(group.Categories) == 0 {
+			errs = append(errs, "skill group "+group.Label+": at least one category is required")
+		}
+		for _, category := range group.Categories {
+			if strings.TrimSpace(category) == "" {
+				errs = append(errs, "skill group "+group.Label+": category is required")
+				continue
+			}
+			if previous, ok := categoryGroup[category]; ok {
+				errs = append(errs, fmt.Sprintf(
+					"category %q is in both %q and %q",
+					category, previous, group.Label,
+				))
+				continue
+			}
+			categoryGroup[category] = group.Label
+		}
+	}
+
+	if len(layout.SkillGroups) > 0 {
+		reported := map[string]bool{}
+		for _, skill := range d.Skills.Skills {
+			if _, ok := categoryGroup[skill.Category]; ok || reported[skill.Category] {
+				continue
+			}
+			reported[skill.Category] = true
+			warnings = append(warnings, fmt.Sprintf(
+				"skill category %q is not in any skill group", skill.Category,
+			))
+		}
+	}
+
+	return errs, warnings
+}
+
+func ValidateApplication(d career.Data, app ApplicationFile) (errs, warnings []string) {
+	if strings.TrimSpace(app.Layout) == "" {
+		errs = append(errs, "layout is required")
+	}
+	if app.SummaryVariant != "" {
+		if _, ok := d.Profile.Profile.Summaries[app.SummaryVariant]; !ok {
+			errs = append(errs, fmt.Sprintf(
+				"unknown summary variant %q", app.SummaryVariant,
+			))
+		}
+	}
+
+	idx := career.NewIndex(d)
+
+	checkInclude("position", app.Include.Positions, exists(idx.Position), &errs)
+	checkInclude("project", app.Include.Projects, exists(idx.Project), &errs)
+	checkInclude("achievement", app.Include.Achievements, exists(idx.Achievement), &errs)
+	checkInclude("skill", app.Include.Skills, exists(idx.Skill), &errs)
+	checkInclude("certification", app.Include.Certifications, exists(idx.Certification), &errs)
+
+	includedProjects := map[string]bool{}
+	for _, project := range selectProjects(d, app.Include.Projects) {
+		includedProjects[project.ID] = true
+	}
+
+	for _, id := range app.Include.Achievements {
+		if _, ok := idx.Achievement(id); !ok {
+			continue
+		}
+		projectID, ok := idx.ProjectForAchievement(id)
+		if !ok {
+			errs = append(errs, "achievement "+id+" is not attached to any project")
+			continue
+		}
+		if !includedProjects[projectID] {
+			errs = append(errs, fmt.Sprintf(
+				"achievement %s belongs to project %s, which is not included",
+				id, projectID,
+			))
+		}
+	}
+
+	return errs, warnings
+}
+
+func checkInclude(kind string, ids []string, exists func(string) bool, errs *[]string) {
+	seen := map[string]bool{}
+	for _, id := range ids {
+		if seen[id] {
+			*errs = append(*errs, "duplicate "+kind+" "+id)
+		}
+		seen[id] = true
+		if !exists(id) {
+			*errs = append(*errs, "unknown "+kind+" "+id)
+		}
+	}
+}
+
+func exists[T any](get func(string) (T, bool)) func(string) bool {
+	return func(id string) bool {
+		_, ok := get(id)
+		return ok
+	}
+}

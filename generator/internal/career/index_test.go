@@ -26,7 +26,7 @@ func testData() Data {
 		{ID: "PROJ-001", Name: "Platform", Description: "A platform.", TechnologyIDs: []string{"SKILL-001", "SKILL-002"}, AchievementIDs: []string{"ACH-001"}},
 	}
 	d.Achievements.Achievements = []Achievement{
-		{ID: "ACH-001", Title: "Shipped", Statement: "Shipped it.", ShortStatement: "Shipped.", Visibility: "public_cv"},
+		{ID: "ACH-001", Title: "Shipped", Statement: "Shipped it.", ShortStatement: "Shipped."},
 	}
 	d.Certifications.Certifications = []Certification{
 		{ID: "CERT-001", Name: "Azure", Issuer: "Microsoft"},

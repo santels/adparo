@@ -9,11 +9,6 @@ projects:
     dates:
       start: "2024-07"
       end: null
-    lifecycle: [inception, development, production]
-    team:
-      offshore_developers: 4
-      onshore_developers: 3
-      qa_engineers: 2
     technology_ids:
       - SKILL-001
       - SKILL-002
@@ -37,11 +32,6 @@ projects:
     dates:
       start: "2021-03"
       end: "2024-06"
-    lifecycle: [development, production]
-    team:
-      offshore_developers: 2
-      onshore_developers: 2
-      qa_engineers: 1
     technology_ids:
       - SKILL-004
       - SKILL-005
@@ -60,10 +50,6 @@ projects:
     dates:
       start: "2018-06"
       end: "2021-02"
-    lifecycle: [inception, development, production]
-    team:
-      offshore_developers: 1
-      qa_engineers: 1
     technology_ids:
       - SKILL-001
       - SKILL-002

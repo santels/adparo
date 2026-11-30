@@ -1,61 +1,117 @@
 # adparo
 
-A YAML-powered, data-driven CV generator for tailoring and versioning your career story.
+Generate tailored Markdown CVs from YAML. Keep your career records in `data/`
+and give each application its own layout and list of records to include.
 
-## Description
+## Get started
 
-adparo brings your professional experience, projects, achievements, skills, responsibilities, education, and certifications together in one structured place.
-
-Rather than juggling multiple CVs and keeping them in sync, you maintain your career information once and use application-specific configurations to pick the most relevant details and generate tailored CVs using templates.
-
-## Features
-
-- **Structured career data:** Maintain career information in YAML.
-- **CV customization:** Select relevant projects, achievements, skills, and certifications for each application.
-- **Template-driven generation:** Reuse templates across multiple applications.
-- **Data validation:** Check required fields, duplicate IDs, and invalid references.
-- **Version control:** This is not inherently a feature of this tool but with the way this is designed, you could track versions of your CVs via Git.
-
-## Prerequisites
-
-- [Go](https://go.dev/dl/) 1.22 or later
-- [Pandoc](https://pandoc.org/)
-- [XeLaTeX](https://www.latex-project.org/)
+Start with the [sample application](applications/sample/cv.yml), which uses the
+fictional career records in `data/`. [Build the CLI](#installation) and
+[generate the sample CV](#validate-and-generate) to see how the files fit together.
 
 ## Installation
 
-Clone the repository and build the CLI.
+With [Go](https://go.dev/dl/) 1.27.3 or later, build from the project root:
 
 ```bash
-git clone <repository-url>
-cd career
-go build -o career ./cmd/career
+go -C generator build -o adparo .
 ```
+
+If you prefer to install, from the project root:
+
+```sh
+cd generator
+go install .
+```
+
+Go installs `adparo` to `GOBIN`, or `GOPATH/bin` if `GOBIN` is unset. Make sure that directory is on your `PATH`.
+
+## Structure
+
+| Path                         | What it contains                                                                                       |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `data/profile.yml`           | Set your name, location, headline, contact details, and summary variants.                              |
+| `data/experience.yml`        | List employers and dated positions, with IDs for each position's responsibilities and projects.        |
+| `data/responsibilities.yml`  | Describe the responsibilities that positions can reference.                                            |
+| `data/projects.yml`          | Describe each project and your role, and link its skills and achievements by ID.                       |
+| `data/achievements.yml`      | Record project accomplishments in full and short versions, with optional references to project skills. |
+| `data/skills.yml`            | Name your skills and assign categories for grouping them on a CV.                                      |
+| `data/education.yml`         | List degrees, institutions, fields of study, and graduation years.                                     |
+| `data/certifications.yml`    | List certifications and their issuers.                                                                 |
+| `layouts/<name>.yml`         | The sections to render, their order, the summary variant, and skill groups.                            |
+| `applications/<name>/cv.yml` | The layout and records to include in one application.                                                  |
+| `templates/<filename>`       | Optional overrides for Markdown sections.                                                              |
+| `templates/styles/cv.tex`    | A placeholder for PDF output.                                                                          |
+| `generator/`                 | The Go CLI and its built-in Markdown template.                                                         |
+
+Career records reference each other by ID. adparo derives reverse links from those references.
 
 ## Usage
 
-### Validate career data
+### Validate and generate
+
+From the project root:
 
 ```bash
-./adparo validate
+./generator/adparo validate
+./generator/adparo generate --application sample
 ```
 
-Validates the career data files and checks for missing required fields, duplicate IDs, and invalid references.
+`validate` checks required fields, IDs, references, dates, layouts, and include
+lists. `generate` writes `applications/<name>/output/cv.md`.
 
-### Generate a CV
+Both commands look for `data/profile.yml` in your working directory and its
+parents. Run them from any project subdirectory, or pass `--root /path/to/adparo`
+to pick a project explicitly.
+
+### Add an application
+
+1. Create `applications/<name>/cv.yml`.
+2. Choose a `layout`, optionally override `summary_variant`, and list the records to include.
+3. Run `validate`, then `generate --application <name>`.
+
+An empty include list means "all" for positions, projects, skills, and
+certifications. Achievements must be listed under `include.achievements` and
+belong to an included project. An omitted or empty list renders no achievements.
+
+### Group skills in a layout
+
+Set `skill_groups` in a layout to group skills by category:
+
+```yaml
+skill_groups:
+  - label: Languages & Frameworks
+    categories: [frontend, backend]
+```
+
+Skills in categories you leave out go into `Other`, and `validate` warns you
+about those categories.
+
+### Use a custom render template
+
+Save named Go text template definitions in `templates/` to override sections.
+For example, save this as `templates/compact.tmpl`:
+
+```gotemplate
+{{define "summary"}}## Summary
+{{.Summary}}
+
+{{end}}
+```
 
 ```bash
-./adparo generate --application sample
+./generator/adparo generate --application sample --template compact.tmpl
 ```
 
-Generates a CV using the configuration under `applications/sample/`. The generated Markdown is saved in the application's output directory.
+The layout's `sections` list controls which blocks run and in what order. Each
+block receives the assembled CV data. See the
+[built-in template](generator/internal/cv/default.tmpl) for the available blocks
+and fields. adparo uses the built-in block for any section you leave out.
+Each override needs a body and cannot call another template.
 
-### Add a new application
+### Run the tests
 
-1. Create a directory under `applications/` for the job application.
-2. Add the job description and application configuration.
-3. Select a template and the career data to include.
-4. Run validation.
-5. Generate the CV.
-
-Career data is maintained in `data/`, templates in `templates/`, and application-specific configurations in `applications/`.
+```bash
+cd generator
+go test ./...
+```

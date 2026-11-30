@@ -6,7 +6,7 @@ skills:
     name: TypeScript
     category: frontend
   - id: SKILL-003
-    name: Mapbox GL JS
+    name: Vue
     category: frontend
   - id: SKILL-004
     name: .NET

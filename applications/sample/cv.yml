@@ -1,12 +1,18 @@
-template: master
-summary_variant: balanced
+layout: default
 include:
+  positions:
+    - JOB-001
+    - JOB-002
+    - JOB-003
   projects:
-    - PROJ-002
     - PROJ-001
+    - PROJ-002
+    - PROJ-003
   achievements:
     - ACH-001
     - ACH-002
+    - ACH-003
+    - ACH-004
   skills:
     - SKILL-001
     - SKILL-002
@@ -18,6 +24,8 @@ include:
     - SKILL-008
     - SKILL-009
     - SKILL-010
+    - SKILL-011
+    - SKILL-012
   certifications:
     - CERT-001
     - CERT-002

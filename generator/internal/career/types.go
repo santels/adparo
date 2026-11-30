@@ -68,15 +68,13 @@ type ProjectDates struct {
 }
 
 type Project struct {
-	ID             string         `yaml:"id"`
-	Name           string         `yaml:"name"`
-	Role           string         `yaml:"role"`
-	Description    string         `yaml:"description"`
-	Dates          ProjectDates   `yaml:"dates"`
-	Lifecycle      []string       `yaml:"lifecycle"`
-	Team           map[string]int `yaml:"team"`
-	TechnologyIDs  []string       `yaml:"technology_ids"`
-	AchievementIDs []string       `yaml:"achievement_ids"`
+	ID             string       `yaml:"id"`
+	Name           string       `yaml:"name"`
+	Role           string       `yaml:"role"`
+	Description    string       `yaml:"description"`
+	Dates          ProjectDates `yaml:"dates"`
+	TechnologyIDs  []string     `yaml:"technology_ids"`
+	AchievementIDs []string     `yaml:"achievement_ids"`
 }
 
 type ProjectsFile struct {
@@ -84,14 +82,12 @@ type ProjectsFile struct {
 }
 
 type Achievement struct {
-	ID             string         `yaml:"id"`
-	Title          string         `yaml:"title"`
-	Statement      string         `yaml:"statement"`
-	ShortStatement string         `yaml:"short_statement"`
-	Facts          map[string]any `yaml:"facts"`
-	SkillIDs       []string       `yaml:"skill_ids"`
-	Tags           []string       `yaml:"tags"`
-	Visibility     string         `yaml:"visibility"`
+	ID             string   `yaml:"id"`
+	Title          string   `yaml:"title"`
+	Statement      string   `yaml:"statement"`
+	ShortStatement string   `yaml:"short_statement"`
+	SkillIDs       []string `yaml:"skill_ids"`
+	Tags           []string `yaml:"tags"`
 }
 
 type AchievementsFile struct {

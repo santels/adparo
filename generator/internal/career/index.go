@@ -1,7 +1,5 @@
 package career
 
-// Index provides ID lookups and parent-to-child navigation over career data.
-// It is built once and treated as read-only.
 type Index struct {
 	skills           map[string]Skill
 	responsibilities map[string]Responsibility

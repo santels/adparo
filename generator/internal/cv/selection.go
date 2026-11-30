@@ -4,75 +4,270 @@ import (
 	"adparo/internal/career"
 	"adparo/internal/utils"
 	"fmt"
+	"sort"
+	"strings"
+	"time"
 )
 
 func BuildView(
 	data career.Data,
 	app ApplicationFile,
-	tmpl TemplateFile,
+	layout LayoutFile,
 ) (View, error) {
-	v := View{
-		Name:     data.Profile.Profile.Name,
-		Headline: data.Profile.Profile.Headline,
-		Location: data.Profile.Profile.Location,
-		Contact:  data.Profile.Profile.Contact,
-	}
+	idx := career.NewIndex(data)
 
 	variant := app.SummaryVariant
 	if variant == "" {
-		variant = tmpl.SummaryVariant
+		variant = layout.SummaryVariant
+	}
+	if variant == "" {
+		return View{}, fmt.Errorf("no summary variant selected")
 	}
 
-	summary := data.Profile.Profile.Summaries[variant]
-	if summary == "" {
-		return View{}, fmt.Errorf(
-			"unknown or empty summary variant: %s",
-			variant,
-		)
+	summary, ok := data.Profile.Profile.Summaries[variant]
+	if !ok || strings.TrimSpace(summary) == "" {
+		return View{}, fmt.Errorf("unknown or empty summary variant: %s", variant)
 	}
-	v.Summary = summary
 
-	v.Skills = utils.Filter(
+	sections := layout.Sections
+	if len(sections) == 0 {
+		sections = DefaultSections
+	}
+
+	v := View{
+		Name:      data.Profile.Profile.Name,
+		Headline:  data.Profile.Profile.Headline,
+		Location:  data.Profile.Profile.Location,
+		Contact:   data.Profile.Profile.Contact,
+		Summary:   summary,
+		Sections:  append([]string(nil), sections...),
+		Education: data.Education.Education,
+	}
+
+	includedSkills := selectIncluded(
 		data.Skills.Skills,
 		app.Include.Skills,
-		func(x career.Skill) string { return x.ID },
+		func(s career.Skill) string { return s.ID },
 	)
+	v.SkillGroups = groupSkills(includedSkills, layout.SkillGroups)
 
-	v.Projects = utils.Filter(
-		data.Projects.Projects,
-		app.Include.Projects,
-		func(x career.Project) string { return x.ID },
-	)
+	employers, err := buildEmployers(data, idx, app.Include.Positions)
+	if err != nil {
+		return View{}, err
+	}
+	v.Employers = employers
 
-	v.Achievements = utils.Filter(
-		data.Achievements.Achievements,
-		app.Include.Achievements,
-		func(x career.Achievement) string { return x.ID },
-	)
+	projects, err := buildProjects(data, idx, app.Include.Projects, app.Include.Achievements)
+	if err != nil {
+		return View{}, err
+	}
+	v.Projects = projects
 
-	v.Certifications = utils.Filter(
+	v.Certifications = selectIncluded(
 		data.Certifications.Certifications,
 		app.Include.Certifications,
-		func(x career.Certification) string { return x.ID },
+		func(c career.Certification) string { return c.ID },
 	)
 
-	v.Education = data.Education.Education
-	v.Employers = utils.Select(data.Experience.Employers, func(emp career.Employer) EmployerView {
-		return EmployerView{
-			ID:       emp.ID,
-			Name:     emp.Name,
-			Location: emp.Location,
-			Positions: utils.Select(emp.Positions, func(pos career.Position) PositionView {
-				return PositionView{
-					ID:    pos.ID,
-					Title: pos.Title,
-					Start: pos.Start,
-					End:   pos.End,
-					// TODO: Responsibilities and Projects to be mapped. We've got their IDs and need to get their objects
-				}
-			}),
+	return v, nil
+}
+
+func buildEmployers(
+	data career.Data,
+	idx *career.Index,
+	wanted []string,
+) ([]EmployerView, error) {
+	include := idSet(wanted)
+
+	var views []EmployerView
+	latestStart := map[string]string{}
+	for _, employer := range data.Experience.Employers {
+		for _, position := range employer.Positions {
+			if current, ok := latestStart[employer.ID]; !ok || monthAfter(position.Start, current) {
+				latestStart[employer.ID] = position.Start
+			}
 		}
+	}
+
+	for _, employer := range data.Experience.Employers {
+		var positions []PositionView
+		for _, position := range employer.Positions {
+			if len(include) > 0 && !include[position.ID] {
+				continue
+			}
+
+			responsibilities, err := resolveAll(
+				position.ResponsibilityIDs,
+				idx.Responsibility,
+				"responsibility",
+			)
+			if err != nil {
+				return nil, fmt.Errorf("position %s: %w", position.ID, err)
+			}
+
+			positions = append(positions, PositionView{
+				ID:               position.ID,
+				Title:            position.Title,
+				Start:            position.Start,
+				End:              position.End,
+				Responsibilities: responsibilities,
+			})
+		}
+
+		if len(positions) == 0 {
+			continue
+		}
+
+		sort.SliceStable(positions, func(i, j int) bool {
+			return monthAfter(positions[i].Start, positions[j].Start)
+		})
+
+		views = append(views, EmployerView{
+			ID:        employer.ID,
+			Name:      employer.Name,
+			Location:  employer.Location,
+			Positions: positions,
+		})
+	}
+
+	sort.SliceStable(views, func(i, j int) bool {
+		a := latestStart[views[i].ID]
+		b := latestStart[views[j].ID]
+		if a == b {
+			return views[i].Name < views[j].Name
+		}
+		return monthAfter(a, b)
 	})
 
-	return v, nil
+	return views, nil
+}
+
+func buildProjects(
+	data career.Data,
+	idx *career.Index,
+	wantedProjects []string,
+	wantedAchievements []string,
+) ([]ProjectView, error) {
+	projects := selectProjects(data, wantedProjects)
+	achievementFilter := idSet(wantedAchievements)
+
+	var views []ProjectView
+	for _, project := range projects {
+		skills, err := resolveAll(project.TechnologyIDs, idx.Skill, "skill")
+		if err != nil {
+			return nil, fmt.Errorf("project %s: %w", project.ID, err)
+		}
+
+		var achievements []career.Achievement
+		for _, id := range project.AchievementIDs {
+			if !achievementFilter[id] {
+				continue
+			}
+
+			achievement, ok := idx.Achievement(id)
+			if !ok {
+				return nil, fmt.Errorf("project %s: unknown achievement %s", project.ID, id)
+			}
+			achievements = append(achievements, achievement)
+		}
+
+		views = append(views, ProjectView{
+			ID:           project.ID,
+			Name:         project.Name,
+			Role:         project.Role,
+			Description:  project.Description,
+			Skills:       skills,
+			Achievements: achievements,
+		})
+	}
+
+	return views, nil
+}
+
+func groupSkills(skills []career.Skill, groups []SkillGroup) []SkillGroupView {
+	if len(groups) == 0 {
+		if len(skills) == 0 {
+			return nil
+		}
+		return []SkillGroupView{{Skills: skills}}
+	}
+
+	assigned := map[string]bool{}
+	views := make([]SkillGroupView, 0, len(groups)+1)
+
+	for _, group := range groups {
+		categories := idSet(group.Categories)
+
+		var members []career.Skill
+		for _, skill := range skills {
+			if assigned[skill.ID] || !categories[skill.Category] {
+				continue
+			}
+			members = append(members, skill)
+			assigned[skill.ID] = true
+		}
+
+		if len(members) > 0 {
+			views = append(views, SkillGroupView{Label: group.Label, Skills: members})
+		}
+	}
+
+	var other []career.Skill
+	for _, skill := range skills {
+		if !assigned[skill.ID] {
+			other = append(other, skill)
+		}
+	}
+	if len(other) > 0 {
+		views = append(views, SkillGroupView{Label: "Other", Skills: other})
+	}
+
+	return views
+}
+
+func selectIncluded[E any](all []E, want []string, get func(E) string) []E {
+	if len(want) == 0 {
+		return all
+	}
+	return utils.FilterByIDs(all, want, get)
+}
+
+func selectProjects(data career.Data, want []string) []career.Project {
+	return selectIncluded(data.Projects.Projects, want, func(project career.Project) string { return project.ID })
+}
+
+func resolveAll[T any](
+	ids []string,
+	get func(string) (T, bool),
+	kind string,
+) ([]T, error) {
+	out := make([]T, 0, len(ids))
+	for _, id := range ids {
+		item, ok := get(id)
+		if !ok {
+			return nil, fmt.Errorf("unknown %s %s", kind, id)
+		}
+		out = append(out, item)
+	}
+	return out, nil
+}
+
+func idSet(ids []string) map[string]bool {
+	set := make(map[string]bool, len(ids))
+	for _, id := range ids {
+		set[id] = true
+	}
+	return set
+}
+
+func monthAfter(a, b string) bool {
+	return monthValue(a).After(monthValue(b))
+}
+
+func monthValue(value string) time.Time {
+	parsed, err := career.ParseMonth(value)
+	if err != nil {
+		return time.Time{}
+	}
+	return parsed
 }

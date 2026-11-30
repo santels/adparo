@@ -8,14 +8,8 @@ achievements:
     short_statement: >-
       Led delivery from inception through production rollout across a
       multi-site clinic network.
-    facts:
-      primary_technical_owner: true
-      directly_led_offshore_developers: true
-      directly_led_qa: true
-      technical_direction_across_team: true
     skill_ids: [SKILL-011]
     tags: [technical-leadership, delivery, healthcare]
-    visibility: public_cv
   - id: ACH-002
     title: Introduced architecture and review practices
     statement: >-
@@ -24,12 +18,8 @@ achievements:
     short_statement: >-
       Introduced architecture and review practices that reduced rework
       across teams.
-    facts:
-      introduced_adrs: true
-      cross_team_standards: true
     skill_ids: [SKILL-010]
     tags: [architecture, engineering-practices]
-    visibility: public_cv
   - id: ACH-003
     title: Consolidated payments reconciliation
     statement: >-
@@ -39,12 +29,8 @@ achievements:
     short_statement: >-
       Replaced fragmented reconciliation jobs with one auditable service and
       an exception workflow.
-    facts:
-      single_service: true
-      audit_trail: true
     skill_ids: [SKILL-004, SKILL-008]
     tags: [finance, integration, data]
-    visibility: public_cv
   - id: ACH-004
     title: Delivered offline-capable field tooling
     statement: >-
@@ -54,12 +40,8 @@ achievements:
     short_statement: >-
       Delivered offline-capable field tooling and multilingual support for
       aid teams.
-    facts:
-      offline_capable: true
-      multilingual: true
     skill_ids: [SKILL-001, SKILL-009]
     tags: [humanitarian, field-data, accessibility]
-    visibility: public_cv
   - id: ACH-005
     title: Led production incident response
     statement: >-
@@ -67,8 +49,5 @@ achievements:
       rollback, data repair, and a follow-up reliability review.
     short_statement: >-
       Led production incident response and reliability follow-up.
-    facts:
-      incident_response: true
     skill_ids: [SKILL-006]
     tags: [reliability, incident-response]
-    visibility: private

@@ -1,0 +1,19 @@
+name: Default Lead Software Engineer CV
+summary_variant: leadership
+sections:
+  - header
+  - summary
+  - skills
+  - experience
+  - projects
+  - education
+  - certifications
+skill_groups:
+  - label: Languages & Frameworks
+    categories: [frontend, backend]
+  - label: Cloud & Data
+    categories: [cloud, data]
+  - label: AI & Integration
+    categories: [ai]
+  - label: Architecture & Leadership
+    categories: [architecture, leadership]

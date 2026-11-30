@@ -1,6 +1,6 @@
 employers:
   - id: EMP-001
-    name: Northwind Technologies
+    name: Tau Technologies
     location: Metro Manila, Philippines
     positions:
       - id: JOB-001
@@ -25,12 +25,12 @@ employers:
         project_ids:
           - PROJ-002
   - id: EMP-002
-    name: Contoso Digital
+    name: Pi Digital
     location: Remote
     positions:
       - id: JOB-003
         title: Software Engineer
-        start: "2018-06"
+        start: "2009-06"
         end: "2021-02"
         responsibility_ids:
           - RESP-008

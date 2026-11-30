@@ -8,5 +8,5 @@
 *.fdb_latexmk
 *.synctex.gz
 
-# Remove this if you want to track the generated CVs
-generated/
+# Built CLI
+/generator/adparo

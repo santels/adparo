@@ -115,13 +115,6 @@ func TestValidateAchievementSkillSubset(t *testing.T) {
 	assertError(t, Validate(d), "achievement ACH-001: skill SKILL-002 is not in project PROJ-001 technology_ids")
 }
 
-func TestValidateVisibility(t *testing.T) {
-	d := testData()
-	d.Achievements.Achievements[0].Visibility = "internal"
-
-	assertError(t, Validate(d), "achievement ACH-001: visibility must be public_cv or private")
-}
-
 func TestValidateDates(t *testing.T) {
 	t.Run("format", func(t *testing.T) {
 		d := testData()
@@ -144,6 +137,27 @@ func TestValidateDates(t *testing.T) {
 		d.Projects.Projects[0].Dates.End = &end
 
 		assertError(t, Validate(d), "project PROJ-001: end date requires a start date")
+	})
+}
+
+func TestValidateCurrentPosition(t *testing.T) {
+	t.Run("more than one", func(t *testing.T) {
+		d := testData()
+		d.Experience.Employers[0].Positions = append(d.Experience.Employers[0].Positions, Position{
+			ID: "JOB-002", Title: "Second", Start: "2020-01",
+		})
+
+		assertError(t, Validate(d), "position JOB-002: more than one current position")
+	})
+
+	t.Run("not most recent", func(t *testing.T) {
+		d := testData()
+		end := "2025-06"
+		d.Experience.Employers[0].Positions = append(d.Experience.Employers[0].Positions, Position{
+			ID: "JOB-002", Title: "Second", Start: "2025-01", End: &end,
+		})
+
+		assertError(t, Validate(d), "position JOB-001: current position is not the most recent")
 	})
 }
 

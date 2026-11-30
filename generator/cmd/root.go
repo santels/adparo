@@ -22,7 +22,7 @@ experience, projects, achievements, skills, education, and
 certifications.
 
 It provides commands to validate career data and generate CVs
-using reusable templates and application-specific configurations.`,
+using reusable layouts and application-specific configurations.`,
 }
 
 func Execute() {
@@ -33,6 +33,12 @@ func Execute() {
 }
 
 func init() {
+	rootCmd.PersistentFlags().String(
+		"root",
+		"",
+		"Project root (default: nearest ancestor containing data/profile.yml)",
+	)
+
 	rootCmd.AddCommand(generate.NewCommand())
 	rootCmd.AddCommand(validate.NewCommand())
 }

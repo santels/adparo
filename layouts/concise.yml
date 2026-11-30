@@ -1,0 +1,8 @@
+name: Concise Lead Software Engineer CV
+summary_variant: balanced
+sections:
+  - header
+  - summary
+  - skills
+  - experience
+  - education

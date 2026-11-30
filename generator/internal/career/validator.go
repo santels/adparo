@@ -19,6 +19,8 @@ func Validate(d Data) []string {
 		errs = append(errs, "profile.summaries.balanced is required")
 	}
 
+	idx := NewIndex(d)
+
 	skillIDs := map[string]bool{}
 	projectIDs := map[string]bool{}
 	achievementIDs := map[string]bool{}
@@ -49,9 +51,6 @@ func Validate(d Data) []string {
 			strings.TrimSpace(a.ShortStatement) == "" {
 			errs = append(errs, "achievement "+a.ID+": title, statement, and short_statement are required")
 		}
-		if a.Visibility != "public_cv" && a.Visibility != "private" {
-			errs = append(errs, "achievement "+a.ID+": visibility must be public_cv or private")
-		}
 	}
 
 	for _, r := range d.Responsibilities.Responsibilities {
@@ -79,6 +78,7 @@ func Validate(d Data) []string {
 	projectParents := map[string]int{}
 	achievementParents := map[string]int{}
 	achievementProject := map[string]string{}
+	var currentPositions []currentPosition
 
 	for _, e := range d.Experience.Employers {
 		checkUniqueID(employerIDs, "employer", e.ID, &errs)
@@ -92,6 +92,9 @@ func Validate(d Data) []string {
 				errs = append(errs, "position "+p.ID+": title and start are required")
 			}
 			checkDateRange("position", p.ID, p.Start, p.End, true, &errs)
+			if p.End == nil {
+				currentPositions = append(currentPositions, currentPosition{id: p.ID, start: p.Start})
+			}
 
 			for _, id := range p.ResponsibilityIDs {
 				if !responsibilityIDs[id] {
@@ -110,10 +113,7 @@ func Validate(d Data) []string {
 		}
 	}
 
-	projectByID := map[string]Project{}
 	for _, p := range d.Projects.Projects {
-		projectByID[p.ID] = p
-
 		start := ""
 		if p.Dates.Start != nil {
 			start = *p.Dates.Start
@@ -146,7 +146,10 @@ func Validate(d Data) []string {
 		if !ok {
 			continue
 		}
-		project := projectByID[projectID]
+		project, ok := idx.Project(projectID)
+		if !ok {
+			continue
+		}
 		technologies := map[string]bool{}
 		for _, id := range project.TechnologyIDs {
 			technologies[id] = true
@@ -171,7 +174,47 @@ func Validate(d Data) []string {
 		checkParentCount("achievement", a.ID, achievementParents[a.ID], "project", &errs)
 	}
 
+	validateCurrentPosition(currentPositions, d, &errs)
+
 	return errs
+}
+
+type currentPosition struct {
+	id    string
+	start string
+}
+
+func validateCurrentPosition(current []currentPosition, d Data, errs *[]string) {
+	if len(current) > 1 {
+		for _, position := range current[1:] {
+			*errs = append(*errs, "position "+position.id+": more than one current position")
+		}
+	}
+	if len(current) == 0 {
+		return
+	}
+
+	latest := current[0]
+	for _, employer := range d.Experience.Employers {
+		for _, position := range employer.Positions {
+			if position.ID == latest.id {
+				continue
+			}
+			if startAfter(position.Start, latest.start) {
+				*errs = append(*errs, "position "+latest.id+": current position is not the most recent")
+				return
+			}
+		}
+	}
+}
+
+func startAfter(a, b string) bool {
+	at, errA := ParseMonth(a)
+	bt, errB := ParseMonth(b)
+	if errA != nil || errB != nil {
+		return false
+	}
+	return at.After(bt)
 }
 
 func checkUniqueID(index map[string]bool, kind, id string, errs *[]string) {
