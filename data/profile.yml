@@ -1,17 +1,25 @@
 profile:
   id: PROFILE-001
-  name: Juan Dela Cruz
-  location: Philippines
+  name: Alex Rivera
+  location: Metro Manila, Philippines
   headline: Lead Software Engineer
   contact:
-    email: example@jdc.io
-    phone: +63 123 456 7890
-    linkedin: linkedin.com/in/jdc
-    github: github.com/jdc
-    website: jdc.io
+    email: alex.rivera@example.com
+    phone: "+63 917 000 0000"
+    linkedin: linkedin.com/in/alexrivera
+    github: github.com/alexrivera
+    website: alexrivera.dev
   summaries:
     balanced: >-
-      Lead Software Engineer with experience in hands-on software
-      development, technical leadership, and delivery of data-intensive
-      web applications. Works across frontend, backend, and application
-      architecture, with experience guiding distributed engineering teams.
+      Lead Software Engineer with experience delivering data-intensive web
+      applications across healthcare, finance, and humanitarian sectors.
+      Hands-on across frontend, backend, and application architecture, with
+      experience leading distributed engineering teams.
+    leadership: >-
+      Lead Software Engineer who sets technical direction for distributed
+      teams, owns delivery from inception to production, and builds
+      engineering practices that hold across frontend, backend, and cloud.
+    hands_on: >-
+      Lead Software Engineer who stays close to the code, building and
+      reviewing frontend, backend, and cloud implementations while guiding
+      teams through architecture and delivery decisions.

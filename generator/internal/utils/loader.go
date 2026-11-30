@@ -8,12 +8,16 @@ import (
 )
 
 func LoadYAML(path string, out any) error {
-	data, err := os.ReadFile(path)
+	file, err := os.Open(path)
 	if err != nil {
 		return fmt.Errorf("read %s: %w", path, err)
 	}
+	defer file.Close()
 
-	if err := yaml.Unmarshal(data, out); err != nil {
+	decoder := yaml.NewDecoder(file)
+	decoder.KnownFields(true)
+
+	if err := decoder.Decode(out); err != nil {
 		return fmt.Errorf("parse %s: %w", path, err)
 	}
 

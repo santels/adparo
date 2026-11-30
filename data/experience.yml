@@ -1,22 +1,39 @@
 employers:
   - id: EMP-001
-    name: 3Cloud
-    location: Philippines
+    name: Northwind Technologies
+    location: Metro Manila, Philippines
     positions:
       - id: JOB-001
         title: Lead Software Engineer
-        start: "2026"
+        start: "2024-07"
         end: null
         responsibility_ids:
           - RESP-001
           - RESP-002
+          - RESP-003
+          - RESP-004
         project_ids:
           - PROJ-001
       - id: JOB-002
         title: Senior Software Engineer
-        start: "2023-10"
-        end: "2026"
+        start: "2021-03"
+        end: "2024-06"
         responsibility_ids:
-          - RESP-003
+          - RESP-005
+          - RESP-006
+          - RESP-007
         project_ids:
           - PROJ-002
+  - id: EMP-002
+    name: Contoso Digital
+    location: Remote
+    positions:
+      - id: JOB-003
+        title: Software Engineer
+        start: "2018-06"
+        end: "2021-02"
+        responsibility_ids:
+          - RESP-008
+          - RESP-009
+        project_ids:
+          - PROJ-003

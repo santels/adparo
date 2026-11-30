@@ -1,38 +1,74 @@
 achievements:
   - id: ACH-001
-    title: Led technical execution of an infrastructure application
-    project_id: PROJ-001
-    position_id: JOB-001
+    title: Led delivery of the clinical scheduling platform
     statement: >-
-      Led technical execution of an infrastructure asset decision-support
-      application from inception through production MVP, providing
-      technical direction across offshore and onshore engineering teams.
+      Led delivery of the clinical scheduling platform from inception through
+      production rollout across a multi-site clinic network, coordinating
+      offshore and onshore engineers and QA.
     short_statement: >-
-      Led technical execution across distributed engineering teams
-      through production MVP.
+      Led delivery from inception through production rollout across a
+      multi-site clinic network.
     facts:
       primary_technical_owner: true
       directly_led_offshore_developers: true
       directly_led_qa: true
       technical_direction_across_team: true
-    skill_ids: [SKILL-009, SKILL-010]
-    tags: [technical-leadership, delivery, application-architecture]
+    skill_ids: [SKILL-011]
+    tags: [technical-leadership, delivery, healthcare]
     visibility: public_cv
   - id: ACH-002
-    title: Integrated Azure AI services into a community platform
-    project_id: PROJ-002
-    position_id: JOB-002
+    title: Introduced architecture and review practices
     statement: >-
-      Integrated Azure AI services for translation, text analysis,
-      sentiment and summarization, and text and image content moderation
-      in a digital community-engagement platform.
+      Introduced architecture decision records, review practices, and shared
+      implementation patterns that reduced rework across teams.
     short_statement: >-
-      Integrated Azure AI services for translation, text analysis,
-      and content moderation.
+      Introduced architecture and review practices that reduced rework
+      across teams.
     facts:
-      led_offshore_developer: true
-      led_quality_engineer: true
-      frontend_technical_owner: true
-    skill_ids: [SKILL-006, SKILL-007, SKILL-008]
-    tags: [azure-ai, integration, frontend]
+      introduced_adrs: true
+      cross_team_standards: true
+    skill_ids: [SKILL-010]
+    tags: [architecture, engineering-practices]
     visibility: public_cv
+  - id: ACH-003
+    title: Consolidated payments reconciliation
+    statement: >-
+      Replaced fragmented reconciliation jobs with a single service, an
+      auditable ledger, and an exception review workflow for finance
+      operations.
+    short_statement: >-
+      Replaced fragmented reconciliation jobs with one auditable service and
+      an exception workflow.
+    facts:
+      single_service: true
+      audit_trail: true
+    skill_ids: [SKILL-004, SKILL-008]
+    tags: [finance, integration, data]
+    visibility: public_cv
+  - id: ACH-004
+    title: Delivered offline-capable field tooling
+    statement: >-
+      Delivered offline-capable field data collection with multilingual
+      support for aid distribution teams, replacing paper-based beneficiary
+      tracking.
+    short_statement: >-
+      Delivered offline-capable field tooling and multilingual support for
+      aid teams.
+    facts:
+      offline_capable: true
+      multilingual: true
+    skill_ids: [SKILL-001, SKILL-009]
+    tags: [humanitarian, field-data, accessibility]
+    visibility: public_cv
+  - id: ACH-005
+    title: Led production incident response
+    statement: >-
+      Led the response to a production scheduling incident, coordinating
+      rollback, data repair, and a follow-up reliability review.
+    short_statement: >-
+      Led production incident response and reliability follow-up.
+    facts:
+      incident_response: true
+    skill_ids: [SKILL-006]
+    tags: [reliability, incident-response]
+    visibility: private

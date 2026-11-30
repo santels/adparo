@@ -18,7 +18,7 @@ Checks required fields, record IDs, references between records,
 allowed values, and date consistency. Reports validation errors
 and exits with a non-zero status if any errors are found.`,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			data, err := career.LoadData()
+			data, err := career.LoadData("..")
 			if err != nil {
 				return err
 			}

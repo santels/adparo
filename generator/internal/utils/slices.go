@@ -28,8 +28,30 @@ func Filter[E any](
 	return out
 }
 
+// FilterByIDs returns the items whose IDs appear in want, in the order the
+// IDs appear in want. Unknown IDs are skipped; validation reports them.
+func FilterByIDs[E any](
+	all []E,
+	want []string,
+	get func(E) string,
+) []E {
+	byID := make(map[string]E, len(all))
+	for _, item := range all {
+		byID[get(item)] = item
+	}
+
+	out := make([]E, 0, len(want))
+	for _, id := range want {
+		if item, ok := byID[id]; ok {
+			out = append(out, item)
+		}
+	}
+
+	return out
+}
+
 func Select[E, T any](s []E, f func(E) T) []T {
-	r := make([]T, len(s))
+	r := make([]T, 0, len(s))
 	for _, v := range s {
 		r = append(r, f(v))
 	}

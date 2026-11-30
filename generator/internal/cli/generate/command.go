@@ -38,7 +38,7 @@ func runGenerate(cmd *cobra.Command, args []string) error {
 		return err
 	}
 
-	data, err := career.LoadData()
+	data, err := career.LoadData("..")
 	if err != nil {
 		return err
 	}
@@ -53,7 +53,7 @@ func runGenerate(cmd *cobra.Command, args []string) error {
 
 	applicationPath := filepath.Join(appPath, "cv.yml")
 
-	app, err := cv.LoadApplication(applicationPath)
+	app, err := cv.LoadApplication("..", applicationPath)
 	if err != nil {
 		return err
 	}
@@ -63,7 +63,7 @@ func runGenerate(cmd *cobra.Command, args []string) error {
 		app.Template+".yml",
 	)
 
-	tmpl, err := cv.LoadTemplate(templatePath)
+	tmpl, err := cv.LoadTemplate("..", templatePath)
 	if err != nil {
 		return err
 	}
@@ -78,7 +78,7 @@ func runGenerate(cmd *cobra.Command, args []string) error {
 		return err
 	}
 
-	outputPath := filepath.Join(career.RootPath, appPath, "output", "cv.md")
+	outputPath := filepath.Join("..", appPath, "output", "cv.md")
 
 	if err := os.MkdirAll(filepath.Dir(outputPath), 0o755); err != nil {
 		return fmt.Errorf("create output directory: %w", err)

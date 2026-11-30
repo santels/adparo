@@ -1,7 +1,7 @@
 education:
   - id: EDU-001
-    institution: Polytechnic University of the Philippines
+    institution: Metro State University
     degree: Bachelor of Science
     field: Computer Science
-    graduation_year: null
-    location: Philippines
+    graduation_year: 2018
+    location: Metro Manila, Philippines

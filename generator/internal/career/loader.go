@@ -5,27 +5,25 @@ import (
 	"path/filepath"
 )
 
-const RootPath = "../"
-
-func LoadData() (Data, error) {
+func LoadData(root string) (Data, error) {
 	var d Data
 
 	files := []struct {
 		path string
 		dest any
 	}{
-		{"data/profile.yml", &d.Profile},
-		{"data/skills.yml", &d.Skills},
-		{"data/experience.yml", &d.Experience},
-		{"data/responsibilities.yml", &d.Responsibilities},
-		{"data/projects.yml", &d.Projects},
-		{"data/achievements.yml", &d.Achievements},
-		{"data/education.yml", &d.Education},
-		{"data/certifications.yml", &d.Certifications},
+		{"profile.yml", &d.Profile},
+		{"skills.yml", &d.Skills},
+		{"experience.yml", &d.Experience},
+		{"responsibilities.yml", &d.Responsibilities},
+		{"projects.yml", &d.Projects},
+		{"achievements.yml", &d.Achievements},
+		{"education.yml", &d.Education},
+		{"certifications.yml", &d.Certifications},
 	}
 
 	for _, file := range files {
-		fullPath := filepath.Join(RootPath, file.path)
+		fullPath := filepath.Join(root, "data", file.path)
 		if err := utils.LoadYAML(fullPath, file.dest); err != nil {
 			return Data{}, err
 		}

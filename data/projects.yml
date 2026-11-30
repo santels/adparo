@@ -1,38 +1,75 @@
 projects:
   - id: PROJ-001
-    name: Infrastructure Asset Decision-Support Tool
-    employer_id: EMP-001
-    position_id: JOB-001
+    name: Clinical Scheduling Platform
     role: Technical Lead
     description: >-
-      Modernization of an application that helps organizations make
-      planning and investment decisions for roadway, water, and sewer
-      infrastructure assets. The work preserved existing business
-      outputs and decision outcomes while replacing the implementation.
+      Rebuilt appointment scheduling and provider availability for a
+      multi-site clinic network, preserving booking rules and referral
+      workflows while replacing the legacy scheduler.
     dates:
-      start: null
+      start: "2024-07"
       end: null
-    lifecycle: [inception, development, production-mvp]
+    lifecycle: [inception, development, production]
     team:
       offshore_developers: 4
-      onshore_developers: 5
-      qa_engineers: 3
-    technology_ids: [SKILL-001, SKILL-002, SKILL-003, SKILL-004, SKILL-005]
-    achievement_ids: [ACH-001]
+      onshore_developers: 3
+      qa_engineers: 2
+    technology_ids:
+      - SKILL-001
+      - SKILL-002
+      - SKILL-004
+      - SKILL-005
+      - SKILL-006
+      - SKILL-008
+      - SKILL-010
+      - SKILL-011
+      - SKILL-012
+    achievement_ids:
+      - ACH-001
+      - ACH-002
+      - ACH-005
   - id: PROJ-002
-    name: Digital Community-Engagement Platform
-    employer_id: EMP-001
-    position_id: JOB-002
-    role: Offshore Lead and Frontend Technical Owner
+    name: Payments Reconciliation Service
+    role: Senior Software Engineer
     description: >-
-      A platform for public agencies, planners, and developers to gather
-      community feedback through maps, surveys, and dashboards.
+      Consolidated nightly reconciliation across payment processors into one
+      auditable service with an exception review workflow.
     dates:
-      start: null
-      end: null
-    lifecycle: []
+      start: "2021-03"
+      end: "2024-06"
+    lifecycle: [development, production]
+    team:
+      offshore_developers: 2
+      onshore_developers: 2
+      qa_engineers: 1
+    technology_ids:
+      - SKILL-004
+      - SKILL-005
+      - SKILL-006
+      - SKILL-007
+      - SKILL-008
+    achievement_ids:
+      - ACH-003
+  - id: PROJ-003
+    name: Aid Distribution Tracking
+    role: Software Engineer
+    description: >-
+      Built offline-capable field data collection and distribution tracking
+      for a humanitarian organization, replacing paper-based beneficiary
+      records.
+    dates:
+      start: "2018-06"
+      end: "2021-02"
+    lifecycle: [inception, development, production]
     team:
       offshore_developers: 1
       qa_engineers: 1
-    technology_ids: [SKILL-001, SKILL-006, SKILL-007, SKILL-008]
-    achievement_ids: [ACH-002]
+    technology_ids:
+      - SKILL-001
+      - SKILL-002
+      - SKILL-003
+      - SKILL-006
+      - SKILL-007
+      - SKILL-009
+    achievement_ids:
+      - ACH-004
