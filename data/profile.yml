@@ -1,0 +1,17 @@
+profile:
+  id: PROFILE-001
+  name: Juan Dela Cruz
+  location: Philippines
+  headline: Lead Software Engineer
+  contact:
+    email: example@jdc.io
+    phone: +63 123 456 7890
+    linkedin: linkedin.com/in/jdc
+    github: github.com/jdc
+    website: jdc.io
+  summaries:
+    balanced: >-
+      Lead Software Engineer with experience in hands-on software
+      development, technical leadership, and delivery of data-intensive
+      web applications. Works across frontend, backend, and application
+      architecture, with experience guiding distributed engineering teams.

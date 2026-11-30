@@ -1,0 +1,33 @@
+# {{.Name}}
+**{{.Headline}}**
+
+{{.Location}}{{if .Contact.Email}} | [{{.Contact.Email}}](mailto:{{.Contact.Email}}){{end}}{{if .Contact.Phone}} | {{.Contact.Phone}}{{end}}{{if .Contact.LinkedIn}} | [LinkedIn]({{.Contact.LinkedIn}}){{end}}{{if .Contact.GitHub}} | [GitHub]({{.Contact.GitHub}}){{end}}{{if .Contact.Website}} | [Website]({{.Contact.Website}}){{end}}
+
+---
+
+## PROFESSIONAL SUMMARY
+{{.Summary}}
+
+## TECHNICAL SKILLS
+{{range .Skills}}- {{.Name}}
+{{end}}
+
+## PROFESSIONAL EXPERIENCE
+{{range .Employers}}### {{.Name}}
+{{range .Positions}}**{{.Title}}** ({{.Start}}–{{if .End}}{{.End}}{{else}}Present{{end}})
+{{range .ResponsibilityIDs}} {{.}}{{end}}
+{{end}}{{end}}
+
+## RECENT PROJECT EXPERIENCE
+{{range .Projects}}### {{.Name}}
+*{{.Role}}*
+
+{{.Description}}
+{{end}}
+## CERTIFICATIONS
+{{range .Certifications}}- {{.Name}} ({{.Issuer}})
+{{end}}
+## EDUCATION
+{{range .Education}}**{{.Degree}}, {{.Field}}**
+{{.Institution}}
+{{end}}

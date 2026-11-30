@@ -1,0 +1,24 @@
+responsibilities:
+  - id: RESP-001
+    position_id: JOB-001
+    title: Technical leadership
+    statement: >-
+      Provide technical direction across the engineering team, guide
+      implementation decisions, and directly lead offshore developers
+      and QA engineers.
+    tags: [technical-leadership, team-guidance]
+  - id: RESP-002
+    position_id: JOB-001
+    title: Application engineering
+    statement: >-
+      Define application structure, engineering practices, and
+      implementation patterns while contributing hands-on across
+      the application.
+    tags: [architecture, engineering-practices]
+  - id: RESP-003
+    position_id: JOB-002
+    title: Frontend technical ownership
+    statement: >-
+      Own frontend engineering standards and practices for an
+      Angular-based community engagement platform.
+    tags: [frontend, technical-ownership]

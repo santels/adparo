@@ -1,0 +1,38 @@
+achievements:
+  - id: ACH-001
+    title: Led technical execution of an infrastructure application
+    project_id: PROJ-001
+    position_id: JOB-001
+    statement: >-
+      Led technical execution of an infrastructure asset decision-support
+      application from inception through production MVP, providing
+      technical direction across offshore and onshore engineering teams.
+    short_statement: >-
+      Led technical execution across distributed engineering teams
+      through production MVP.
+    facts:
+      primary_technical_owner: true
+      directly_led_offshore_developers: true
+      directly_led_qa: true
+      technical_direction_across_team: true
+    skill_ids: [SKILL-009, SKILL-010]
+    tags: [technical-leadership, delivery, application-architecture]
+    visibility: public_cv
+  - id: ACH-002
+    title: Integrated Azure AI services into a community platform
+    project_id: PROJ-002
+    position_id: JOB-002
+    statement: >-
+      Integrated Azure AI services for translation, text analysis,
+      sentiment and summarization, and text and image content moderation
+      in a digital community-engagement platform.
+    short_statement: >-
+      Integrated Azure AI services for translation, text analysis,
+      and content moderation.
+    facts:
+      led_offshore_developer: true
+      led_quality_engineer: true
+      frontend_technical_owner: true
+    skill_ids: [SKILL-006, SKILL-007, SKILL-008]
+    tags: [azure-ai, integration, frontend]
+    visibility: public_cv

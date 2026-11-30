@@ -1,0 +1,38 @@
+projects:
+  - id: PROJ-001
+    name: Infrastructure Asset Decision-Support Tool
+    employer_id: EMP-001
+    position_id: JOB-001
+    role: Technical Lead
+    description: >-
+      Modernization of an application that helps organizations make
+      planning and investment decisions for roadway, water, and sewer
+      infrastructure assets. The work preserved existing business
+      outputs and decision outcomes while replacing the implementation.
+    dates:
+      start: null
+      end: null
+    lifecycle: [inception, development, production-mvp]
+    team:
+      offshore_developers: 4
+      onshore_developers: 5
+      qa_engineers: 3
+    technology_ids: [SKILL-001, SKILL-002, SKILL-003, SKILL-004, SKILL-005]
+    achievement_ids: [ACH-001]
+  - id: PROJ-002
+    name: Digital Community-Engagement Platform
+    employer_id: EMP-001
+    position_id: JOB-002
+    role: Offshore Lead and Frontend Technical Owner
+    description: >-
+      A platform for public agencies, planners, and developers to gather
+      community feedback through maps, surveys, and dashboards.
+    dates:
+      start: null
+      end: null
+    lifecycle: []
+    team:
+      offshore_developers: 1
+      qa_engineers: 1
+    technology_ids: [SKILL-001, SKILL-006, SKILL-007, SKILL-008]
+    achievement_ids: [ACH-002]

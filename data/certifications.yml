@@ -1,0 +1,33 @@
+certifications:
+  - id: CERT-001
+    name: "Microsoft Certified: Azure AI Engineer Associate"
+    issuer: Microsoft
+    status: earned
+    earned: null
+    expires: null
+    credential_id: null
+    credential_url: null
+  - id: CERT-002
+    name: "Microsoft Certified: Azure Developer Associate"
+    issuer: Microsoft
+    status: earned
+    earned: null
+    expires: null
+    credential_id: null
+    credential_url: null
+  - id: CERT-003
+    name: "Microsoft Certified: Azure Fundamentals"
+    issuer: Microsoft
+    status: earned
+    earned: null
+    expires: null
+    credential_id: null
+    credential_url: null
+  - id: CERT-004
+    name: "GitHub Copilot"
+    issuer: Microsoft
+    status: earned
+    earned: null
+    expires: null
+    credential_id: null
+    credential_url: null

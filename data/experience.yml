@@ -1,0 +1,22 @@
+employers:
+  - id: EMP-001
+    name: 3Cloud
+    location: Philippines
+    positions:
+      - id: JOB-001
+        title: Lead Software Engineer
+        start: "2026"
+        end: null
+        responsibility_ids:
+          - RESP-001
+          - RESP-002
+        project_ids:
+          - PROJ-001
+      - id: JOB-002
+        title: Senior Software Engineer
+        start: "2023-10"
+        end: "2026"
+        responsibility_ids:
+          - RESP-003
+        project_ids:
+          - PROJ-002

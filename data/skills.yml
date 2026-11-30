@@ -1,0 +1,51 @@
+skills:
+  - id: SKILL-001
+    name: Angular
+    category: frontend
+    project_ids: [PROJ-001, PROJ-002]
+    achievement_ids: [ACH-002]
+  - id: SKILL-002
+    name: .NET
+    category: backend
+    project_ids: [PROJ-001]
+    achievement_ids: []
+  - id: SKILL-003
+    name: Azure
+    category: cloud
+    project_ids: [PROJ-001, PROJ-002]
+    achievement_ids: [ACH-002]
+  - id: SKILL-004
+    name: Azure SQL
+    category: databases
+    project_ids: [PROJ-001]
+    achievement_ids: []
+  - id: SKILL-005
+    name: Mapbox GL JS
+    category: frontend
+    project_ids: [PROJ-001]
+    achievement_ids: []
+  - id: SKILL-006
+    name: Azure AI Translator
+    category: ai
+    project_ids: [PROJ-002]
+    achievement_ids: [ACH-002]
+  - id: SKILL-007
+    name: Azure AI Text Analytics
+    category: ai
+    project_ids: [PROJ-002]
+    achievement_ids: [ACH-002]
+  - id: SKILL-008
+    name: Azure AI Content Safety
+    category: ai
+    project_ids: [PROJ-002]
+    achievement_ids: [ACH-002]
+  - id: SKILL-009
+    name: Application architecture
+    category: architecture
+    project_ids: [PROJ-001]
+    achievement_ids: [ACH-001]
+  - id: SKILL-010
+    name: Technical leadership
+    category: leadership
+    project_ids: [PROJ-001]
+    achievement_ids: [ACH-001]
