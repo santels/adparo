@@ -11,9 +11,10 @@ import (
 
 func NewCommand() *cobra.Command {
 	return &cobra.Command{
-		Use:     "validate",
-		Aliases: []string{"v"},
-		Short:   "Validate career data, layouts, and applications",
+		Use:          "validate",
+		Aliases:      []string{"v"},
+		SilenceUsage: true,
+		Short:        "Validate career data, layouts, and applications",
 		Long: `Validate all career data files, layouts, and application
 configurations.
 

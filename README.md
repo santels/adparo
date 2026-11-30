@@ -1,6 +1,6 @@
 # adparo
 
-Generate tailored Markdown CVs from YAML. Keep your career records in `data/`
+Generate tailored CVs in Markdown or PDF from YAML. Keep your career records in `data/`
 and give each application its own layout and list of records to include.
 
 ## Get started
@@ -40,9 +40,8 @@ Go installs `adparo` to `GOBIN`, or `GOPATH/bin` if `GOBIN` is unset. Make sure 
 | `data/certifications.yml`    | List certifications and their issuers.                                                                 |
 | `layouts/<name>.yml`         | The sections to render, their order, the summary variant, and skill groups.                            |
 | `applications/<name>/cv.yml` | The layout and records to include in one application.                                                  |
-| `templates/<filename>`       | Optional overrides for Markdown sections.                                                              |
-| `templates/styles/cv.tex`    | A placeholder for PDF output.                                                                          |
-| `generator/`                 | The Go CLI and its built-in Markdown template.                                                         |
+| `templates/<filename>`       | Optional section overrides for both output formats.                                                    |
+| `generator/`                 | The Go CLI, its built-in template, and PDF renderer.                                                   |
 
 Career records reference each other by ID. adparo derives reverse links from those references.
 
@@ -58,7 +57,17 @@ From the project root:
 ```
 
 `validate` checks required fields, IDs, references, dates, layouts, and include
-lists. `generate` writes `applications/<name>/output/cv.md`.
+lists. `generate` writes to `applications/<name>/output/`.
+
+| Command | Output |
+| --- | --- |
+| `./generator/adparo generate --application sample` | `cv.md` |
+| `./generator/adparo generate --application sample --format pdf` | `cv.pdf` |
+| `./generator/adparo generate --application sample --format both` | `cv.md` and `cv.pdf` |
+
+PDF output uses a single-column A4 style with embedded fonts and needs no
+external tools at runtime. It preserves line breaks, wraps long lines, and
+flows onto additional pages.
 
 Both commands look for `data/profile.yml` in your working directory and its
 parents. Run them from any project subdirectory, or pass `--root /path/to/adparo`
@@ -108,6 +117,11 @@ block receives the assembled CV data. See the
 [built-in template](generator/internal/cv/default.tmpl) for the available blocks
 and fields. adparo uses the built-in block for any section you leave out.
 Each override needs a body and cannot call another template.
+
+Both formats use the same rendered Markdown. The PDF renderer supports headings,
+paragraphs, bold, emphasis, bullet lists, links, and dividers. It reports
+unsupported constructs such as tables, images, and raw HTML. PDF links support
+`http`, `https`, and `mailto` targets; bare web domains are treated as HTTPS.
 
 ### Run the tests
 

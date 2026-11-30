@@ -1,6 +1,9 @@
 package generate
 
 import (
+	"bytes"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -8,7 +11,10 @@ import (
 )
 
 func TestGenerateRejectsEmptyTemplateFlag(t *testing.T) {
-	root := &cobra.Command{Use: "adparo", SilenceErrors: true, SilenceUsage: true}
+	var stdout, stderr bytes.Buffer
+	root := &cobra.Command{Use: "adparo"}
+	root.SetOut(&stdout)
+	root.SetErr(&stderr)
 	root.PersistentFlags().String("root", t.TempDir(), "")
 	root.AddCommand(NewCommand())
 	root.SetArgs([]string{"generate", "--application", "sample", "--template="})
@@ -17,4 +23,120 @@ func TestGenerateRejectsEmptyTemplateFlag(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "--template requires a filename") {
 		t.Fatalf("error = %v, want an error explaining that --template requires a filename", err)
 	}
+	if got := stderr.String(); got != "Error: "+err.Error()+"\n" {
+		t.Errorf("stderr = %q, want only the error message", got)
+	}
+	if stdout.Len() != 0 {
+		t.Errorf("stdout = %q, want no output", stdout.String())
+	}
+}
+
+func TestGenerateOutputFormats(t *testing.T) {
+	for _, tt := range []struct {
+		name    string
+		format  []string
+		wantMD  bool
+		wantPDF bool
+	}{
+		{name: "default", wantMD: true},
+		{name: "pdf", format: []string{"--format", "pdf"}, wantPDF: true},
+		{name: "both", format: []string{"--format", "both"}, wantMD: true, wantPDF: true},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			dir := sampleProject(t)
+			template := "{{define \"header\"}}# Custom CV\n\n[Work samples](example.com/work)\n\n{{end}}"
+			writeFile(t, filepath.Join(dir, "templates", "custom.tmpl"), template)
+			if err := runSample(dir, append(tt.format, "--template", "custom.tmpl")...); err != nil {
+				t.Fatal(err)
+			}
+			output := filepath.Join(dir, "applications", "sample", "output")
+			for _, file := range []struct {
+				name   string
+				want   bool
+				marker string
+			}{
+				{name: "cv.md", want: tt.wantMD, marker: "# Custom CV\n\n[Work samples](example.com/work)"},
+				{name: "cv.pdf", want: tt.wantPDF, marker: "/URI (https://example.com/work)"},
+			} {
+				data, err := os.ReadFile(filepath.Join(output, file.name))
+				if !file.want {
+					if !os.IsNotExist(err) {
+						t.Errorf("read %s: got %v, want file to be absent", file.name, err)
+					}
+					continue
+				}
+				if err != nil {
+					t.Fatal(err)
+				}
+				if !bytes.Contains(data, []byte(file.marker)) {
+					t.Errorf("%s did not use the custom template", file.name)
+				}
+			}
+		})
+	}
+}
+
+func TestGenerateBothPreservesOutputsWhenPDFRenderingFails(t *testing.T) {
+	dir := sampleProject(t)
+	output := filepath.Join(dir, "applications", "sample", "output")
+	if err := os.Mkdir(output, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for _, file := range []string{"cv.md", "cv.pdf"} {
+		writeFile(t, filepath.Join(output, file), "original "+file)
+	}
+	writeFile(t, filepath.Join(dir, "templates", "unsupported.tmpl"),
+		"{{define \"header\"}}![Photo](photo.png)\n\n{{end}}")
+
+	err := runSample(dir, "--format", "both", "--template", "unsupported.tmpl")
+	if err == nil || !strings.Contains(err.Error(), "unsupported Markdown in PDF: Image") {
+		t.Fatalf("generate error = %v, want unsupported image error", err)
+	}
+	for _, file := range []string{"cv.md", "cv.pdf"} {
+		data, err := os.ReadFile(filepath.Join(output, file))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(data) != "original "+file {
+			t.Errorf("%s changed after the PDF rendering failed", file)
+		}
+	}
+}
+
+func sampleProject(t *testing.T) string {
+	t.Helper()
+	dir := t.TempDir()
+	source := filepath.Join("..", "..", "..", "..")
+	for _, name := range []string{"data", "layouts"} {
+		if err := os.CopyFS(filepath.Join(dir, name), os.DirFS(filepath.Join(source, name))); err != nil {
+			t.Fatal(err)
+		}
+	}
+	appDir := filepath.Join(dir, "applications", "sample")
+	for _, subdir := range []string{appDir, filepath.Join(dir, "templates")} {
+		if err := os.MkdirAll(subdir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	app, err := os.ReadFile(filepath.Join(source, "applications", "sample", "cv.yml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, filepath.Join(appDir, "cv.yml"), string(app))
+	return dir
+}
+
+func writeFile(t *testing.T, path, content string) {
+	t.Helper()
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func runSample(dir string, flags ...string) error {
+	root := &cobra.Command{Use: "adparo", SilenceErrors: true, SilenceUsage: true}
+	root.PersistentFlags().String("root", dir, "")
+	root.AddCommand(NewCommand())
+	root.SetArgs(append([]string{"generate", "--application", "sample"}, flags...))
+	return root.Execute()
 }

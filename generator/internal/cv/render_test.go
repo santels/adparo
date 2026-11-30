@@ -163,7 +163,7 @@ func TestRenderExperience(t *testing.T) {
 	view := renderView(SectionExperience)
 	view.Employers = []EmployerView{
 		{
-			Name:     "Northwind Technologies",
+			Name:     "Tau Technologies",
 			Location: "Metro Manila",
 			Positions: []PositionView{
 				{Title: "Lead Software Engineer", Start: "2024-07", Responsibilities: []career.Responsibility{{Statement: "Set direction."}}},
@@ -179,7 +179,7 @@ func TestRenderExperience(t *testing.T) {
 
 	for _, want := range []string{
 		"## WORK EXPERIENCE",
-		"### Northwind Technologies",
+		"### Tau Technologies",
 		"**Lead Software Engineer** (2024-07–Present)",
 		"- Set direction.",
 		"**Senior Software Engineer** (2021-03–2024-06)",

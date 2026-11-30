@@ -4,6 +4,7 @@ import (
 	"adparo/internal/career"
 	"adparo/internal/cli"
 	"adparo/internal/cv"
+	"adparo/internal/pdf"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -14,11 +15,12 @@ import (
 
 func NewCommand() *cobra.Command {
 	cmd := &cobra.Command{
-		Use:     "generate",
-		Aliases: []string{"g"},
-		Short:   "Generate a CV from career data",
-		Long:    "Load career data, an application configuration, and a layout, then generate a CV in Markdown format.",
-		RunE:    runGenerate,
+		Use:          "generate",
+		Aliases:      []string{"g"},
+		Short:        "Generate a CV from career data",
+		Long:         "Load career data, an application configuration, and a layout, then generate a CV in Markdown, PDF, or both.",
+		SilenceUsage: true,
+		RunE:         runGenerate,
 	}
 
 	cmd.Flags().StringP(
@@ -27,7 +29,8 @@ func NewCommand() *cobra.Command {
 		"",
 		"Application name under applications/",
 	)
-	cmd.Flags().StringP("template", "t", "", "Markdown section template filename under templates/")
+	cmd.Flags().StringP("template", "t", "", "CV section template filename under templates/")
+	cmd.Flags().StringP("format", "f", "md", "Output format: md, pdf, or both")
 
 	if err := cmd.MarkFlagRequired("application"); err != nil {
 		panic(err)
@@ -52,6 +55,15 @@ func runGenerate(cmd *cobra.Command, args []string) error {
 	}
 	if templateName == "" && cmd.Flags().Changed("template") {
 		return fmt.Errorf("--template requires a filename from templates/")
+	}
+	format, err := cmd.Flags().GetString("format")
+	if err != nil {
+		return err
+	}
+	switch format {
+	case "md", "pdf", "both":
+	default:
+		return fmt.Errorf("invalid --format %q: use md, pdf, or both", format)
 	}
 
 	data, err := career.LoadData(root)
@@ -113,17 +125,34 @@ func runGenerate(cmd *cobra.Command, args []string) error {
 		return err
 	}
 
-	outputPath := filepath.Join(root, "applications", appName, "output", "cv.md")
+	type output struct {
+		name string
+		data []byte
+	}
+	outputs := make([]output, 0, 2)
+	if format != "pdf" {
+		outputs = append(outputs, output{name: "cv.md", data: []byte(markdown)})
+	}
+	if format != "md" {
+		document, err := pdf.Render([]byte(markdown))
+		if err != nil {
+			return fmt.Errorf("render cv.pdf: %w", err)
+		}
+		outputs = append(outputs, output{name: "cv.pdf", data: document})
+	}
 
-	if err := os.MkdirAll(filepath.Dir(outputPath), 0o755); err != nil {
+	outputDir := filepath.Join(root, "applications", appName, "output")
+	if err := os.MkdirAll(outputDir, 0o755); err != nil {
 		return fmt.Errorf("create output directory: %w", err)
 	}
 
-	if err := os.WriteFile(outputPath, []byte(markdown), 0o644); err != nil {
-		return fmt.Errorf("write generated CV: %w", err)
+	for _, output := range outputs {
+		path := filepath.Join(outputDir, output.name)
+		if err := os.WriteFile(path, output.data, 0o644); err != nil {
+			return fmt.Errorf("write generated CV %s: %w", path, err)
+		}
+		cmd.Printf("Generated %s!\n", path)
 	}
-
-	cmd.Printf("Generated %s!\n", outputPath)
 
 	return nil
 }

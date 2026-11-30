@@ -185,7 +185,7 @@ func TestBuildViewSample(t *testing.T) {
 	if len(view.Employers) != 2 {
 		t.Fatalf("employers = %+v", view.Employers)
 	}
-	if view.Employers[0].Name != "Northwind Technologies" {
+	if view.Employers[0].Name != "Tau Technologies" {
 		t.Fatalf("first employer = %q", view.Employers[0].Name)
 	}
 	if len(view.Employers[0].Positions) != 2 {
