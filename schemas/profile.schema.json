@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Career profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["profile"],
+  "properties": {
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "headline", "summaries"],
+      "properties": {
+        "id": {"type": "string"},
+        "name": {"type": "string", "pattern": "\\S"},
+        "location": {"type": "string"},
+        "headline": {"type": "string", "pattern": "\\S"},
+        "contact": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "phone": {"type": "string"},
+            "email": {"type": "string"},
+            "linkedin": {"type": "string"},
+            "github": {"type": "string"},
+            "website": {"type": "string"}
+          }
+        },
+        "summaries": {
+          "type": "object",
+          "required": ["balanced"],
+          "properties": {"balanced": {"type": "string", "pattern": "\\S"}},
+          "additionalProperties": {"type": "string"},
+          "description": "Named summary variants referenced by layouts and applications."
+        }
+      }
+    }
+  }
+}

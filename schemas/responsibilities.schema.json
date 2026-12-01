@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Responsibilities",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "responsibilities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "statement"],
+        "properties": {
+          "id": {"type": "string", "pattern": "\\S"},
+          "title": {"type": "string"},
+          "statement": {"type": "string", "pattern": "\\S"},
+          "tags": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    }
+  }
+}

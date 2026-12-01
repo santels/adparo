@@ -28,6 +28,8 @@ Go installs `adparo` to `GOBIN`, or `GOPATH/bin` if `GOBIN` is unset. Make sure 
 
 ## Structure
 
+The `yaml` files here contain sample data. Feel free to change it based on your own career records.
+
 | Path                         | What it contains                                                                                       |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `data/profile.yml`           | Set your name, location, headline, contact details, and summary variants.                              |
@@ -45,6 +47,27 @@ Go installs `adparo` to `GOBIN`, or `GOPATH/bin` if `GOBIN` is unset. Make sure 
 
 Career records reference each other by ID. adparo derives reverse links from those references.
 
+### Editor validation
+
+JSON Schemas in `schemas/` describe the YAML data, layouts, and application
+files. Each example YAML file has a schema directive that associates it with
+its schema. Editors configured with the Red Hat YAML language server (including
+Neovim and VS Code) can use these directives for completion and feedback.
+
+When creating a layout or application, include the appropriate directive at
+the top of the file:
+
+```yaml
+# In layouts/<name>.yml:
+# yaml-language-server: $schema=../schemas/layout.schema.json
+
+# In applications/<name>/cv.yml:
+# yaml-language-server: $schema=../../schemas/application.schema.json
+```
+
+This is _NOT_ required, but it's helpful. The important thing is that you run
+`adparo validate` to validate the references, date ordering, and other rules involving multiple records or files. Keep the schemas aligned with the Go types and validators when changing the format.
+
 ## Usage
 
 ### Validate and generate
@@ -59,10 +82,10 @@ From the project root:
 `validate` checks required fields, IDs, references, dates, layouts, and include
 lists. `generate` writes to `applications/<name>/output/`.
 
-| Command | Output |
-| --- | --- |
-| `./generator/adparo generate --application sample` | `cv.md` |
-| `./generator/adparo generate --application sample --format pdf` | `cv.pdf` |
+| Command                                                          | Output               |
+| ---------------------------------------------------------------- | -------------------- |
+| `./generator/adparo generate --application sample`               | `cv.md`              |
+| `./generator/adparo generate --application sample --format pdf`  | `cv.pdf`             |
 | `./generator/adparo generate --application sample --format both` | `cv.md` and `cv.pdf` |
 
 PDF output uses a single-column A4 style with embedded fonts and needs no

@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=../schemas/projects.schema.json
 projects:
   - id: PROJ-001
     name: Clinical Scheduling Platform

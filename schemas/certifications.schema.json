@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Certifications",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "certifications": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "issuer"],
+        "properties": {
+          "id": {"type": "string", "pattern": "\\S"},
+          "name": {"type": "string", "pattern": "\\S"},
+          "issuer": {"type": "string", "pattern": "\\S"}
+        }
+      }
+    }
+  }
+}

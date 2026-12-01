@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Achievements",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "achievements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "statement", "short_statement"],
+        "properties": {
+          "id": {"type": "string", "pattern": "\\S"},
+          "title": {"type": "string", "pattern": "\\S"},
+          "statement": {"type": "string", "pattern": "\\S"},
+          "short_statement": {"type": "string", "pattern": "\\S"},
+          "skill_ids": {"type": "array", "items": {"type": "string"}},
+          "tags": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    }
+  }
+}

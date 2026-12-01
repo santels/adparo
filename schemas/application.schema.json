@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CV application",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["layout"],
+  "properties": {
+    "layout": {"type": "string", "pattern": "\\S", "description": "Name of a layout in layouts/."},
+    "summary_variant": {"type": "string", "description": "Optional override of the layout's summary variant."},
+    "include": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "positions": {"$ref": "#/$defs/ids", "description": "Empty or omitted includes all positions."},
+        "projects": {"$ref": "#/$defs/ids", "description": "Empty or omitted includes all projects."},
+        "achievements": {"$ref": "#/$defs/ids", "description": "Only listed achievements are included."},
+        "skills": {"$ref": "#/$defs/ids", "description": "Empty or omitted includes all skills."},
+        "certifications": {"$ref": "#/$defs/ids", "description": "Empty or omitted includes all certifications."}
+      }
+    }
+  },
+  "$defs": {
+    "ids": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "\\S"}}
+  }
+}

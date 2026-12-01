@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Projects",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "description"],
+        "properties": {
+          "id": {"type": "string", "pattern": "\\S"},
+          "name": {"type": "string", "pattern": "\\S"},
+          "role": {"type": "string"},
+          "description": {"type": "string", "pattern": "\\S"},
+          "dates": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "start": {"type": ["string", "null"], "pattern": "^([0-9]{4}-(0[1-9]|1[0-2])|\\s*)$"},
+              "end": {"type": ["string", "null"], "pattern": "^([0-9]{4}-(0[1-9]|1[0-2])|\\s*)$"}
+            }
+          },
+          "technology_ids": {"type": "array", "items": {"type": "string"}},
+          "achievement_ids": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    }
+  }
+}

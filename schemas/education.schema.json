@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Education",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "education": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "institution", "degree"],
+        "properties": {
+          "id": {"type": "string", "pattern": "\\S"},
+          "institution": {"type": "string", "pattern": "\\S"},
+          "degree": {"type": "string", "pattern": "\\S"},
+          "field": {"type": "string"},
+          "graduation_year": {"type": ["integer", "null"]},
+          "location": {"type": "string"}
+        }
+      }
+    }
+  }
+}
