@@ -17,26 +17,41 @@ func NewCommand() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:          "generate",
 		Aliases:      []string{"g"},
-		Short:        "Generate a CV from career data",
-		Long:         "Load career data, an application configuration, and a layout, then generate a CV in Markdown, PDF, or both.",
+		Short:        "Create an application or render its CV",
+		SilenceUsage: true,
+	}
+
+	render := &cobra.Command{
+		Use:          "cv <name>",
+		Short:        "Render an application's CV in Markdown, PDF, or both",
+		Args:         cobra.ExactArgs(1),
 		SilenceUsage: true,
 		RunE:         runGenerate,
 	}
+	render.Flags().StringP("template", "t", "", "CV section template filename under templates/")
+	render.Flags().StringP("format", "f", "md", "Output format: md, pdf, or both")
 
-	cmd.Flags().StringP(
-		"application",
-		"a",
-		"",
-		"Application name under applications/",
-	)
-	cmd.Flags().StringP("template", "t", "", "CV section template filename under templates/")
-	cmd.Flags().StringP("format", "f", "md", "Output format: md, pdf, or both")
-
-	if err := cmd.MarkFlagRequired("application"); err != nil {
-		panic(err)
-	}
-
+	cmd.AddCommand(render, &cobra.Command{
+		Use:          "application <name>",
+		Short:        "Create an editable application configuration",
+		Args:         cobra.ExactArgs(1),
+		SilenceUsage: true,
+		RunE:         runCreateApplication,
+	})
 	return cmd
+}
+
+func runCreateApplication(cmd *cobra.Command, args []string) error {
+	root, err := cli.ResolveRoot(cmd)
+	if err != nil {
+		return err
+	}
+	path, err := cv.CreateApplication(root, args[0])
+	if err != nil {
+		return err
+	}
+	cmd.Printf("Created %s\n", path)
+	return nil
 }
 
 func runGenerate(cmd *cobra.Command, args []string) error {
@@ -45,10 +60,7 @@ func runGenerate(cmd *cobra.Command, args []string) error {
 		return err
 	}
 
-	appName, err := cmd.Flags().GetString("application")
-	if err != nil {
-		return err
-	}
+	appName := args[0]
 	templateName, err := cmd.Flags().GetString("template")
 	if err != nil {
 		return err

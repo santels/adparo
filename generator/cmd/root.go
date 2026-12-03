@@ -5,6 +5,7 @@ package cmd
 
 import (
 	"adparo/internal/cli/generate"
+	"adparo/internal/cli/setup"
 	"adparo/internal/cli/validate"
 	"os"
 
@@ -40,5 +41,6 @@ func init() {
 	)
 
 	rootCmd.AddCommand(generate.NewCommand())
+	rootCmd.AddCommand(setup.NewCommand())
 	rootCmd.AddCommand(validate.NewCommand())
 }

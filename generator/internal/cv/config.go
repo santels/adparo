@@ -1,14 +1,14 @@
 package cv
 
 import (
+	"adparo/internal/utils"
+	"errors"
 	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"sort"
 	"strings"
-
-	"adparo/internal/utils"
 )
 
 const (
@@ -47,6 +47,36 @@ type ApplicationSource struct {
 type LayoutSource struct {
 	Name string
 	File LayoutFile
+}
+
+func CreateApplication(root, name string) (string, error) {
+	if !validConfigName(name) {
+		return "", fmt.Errorf("invalid application name %q: use a single directory name", name)
+	}
+	applications, err := openConfigDir(root, "applications")
+	if err != nil {
+		return "", err
+	}
+	defer func() { _ = applications.Close() }()
+
+	if err := applications.Mkdir(name, 0o755); err != nil && !errors.Is(err, fs.ErrExist) {
+		return "", fmt.Errorf("create application %s: %w", name, err)
+	}
+	dir, err := openDir(applications, name)
+	if err != nil {
+		return "", fmt.Errorf("open application %s: %w", name, err)
+	}
+	defer func() { _ = dir.Close() }()
+
+	const starter = "# yaml-language-server: $schema=../../schemas/application.schema.json\nlayout: default\n"
+	err = utils.CreateFile(dir, "cv.yml", []byte(starter))
+	if errors.Is(err, fs.ErrExist) {
+		return "", fmt.Errorf("application %q already exists", name)
+	}
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(dir.Name(), "cv.yml"), nil
 }
 
 func OpenApplication(root, name string) (*os.Root, error) {

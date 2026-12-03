@@ -1,6 +1,8 @@
 package generate
 
 import (
+	"adparo/internal/cli/setup"
+	"adparo/internal/cli/validate"
 	"bytes"
 	"os"
 	"path/filepath"
@@ -10,6 +12,57 @@ import (
 	"github.com/spf13/cobra"
 )
 
+func TestStarterProjectWorkflow(t *testing.T) {
+	dir := t.TempDir()
+	run := func(args ...string) error {
+		root := &cobra.Command{Use: "adparo", SilenceErrors: true}
+		root.PersistentFlags().String("root", dir, "")
+		root.AddCommand(setup.NewCommand(), NewCommand(), validate.NewCommand())
+		root.SetArgs(args)
+		return root.Execute()
+	}
+
+	if err := run("init"); err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, filepath.Join(dir, "data", "profile.yml"), `profile:
+  name: Casey Example
+  headline: Software Engineer
+  summaries:
+    balanced: A sample summary.
+`)
+	if err := run("init"); err != nil {
+		t.Fatal(err)
+	}
+	if err := run("generate", "application", "first-cv"); err != nil {
+		t.Fatal(err)
+	}
+	appDir := filepath.Join(dir, "applications", "first-cv")
+	output := filepath.Join(appDir, "output", "cv.md")
+	if _, err := os.Stat(output); !os.IsNotExist(err) {
+		t.Fatalf("application scaffolding should not create a CV; stat error: %v", err)
+	}
+	appFile := filepath.Join(appDir, "cv.yml")
+	writeFile(t, appFile, "layout: default\nsummary_variant: balanced\n")
+	if err := run("generate", "application", "first-cv"); err == nil || !strings.Contains(err.Error(), "already exists") {
+		t.Fatalf("duplicate application error = %v", err)
+	}
+	app, err := os.ReadFile(appFile)
+	if err != nil || !strings.Contains(string(app), "summary_variant: balanced") {
+		t.Fatalf("existing application changed: %q, %v", app, err)
+	}
+	if err := run("validate"); err != nil {
+		t.Fatal(err)
+	}
+	if err := run("generate", "cv", "first-cv"); err != nil {
+		t.Fatal(err)
+	}
+	content, err := os.ReadFile(output)
+	if err != nil || !strings.Contains(string(content), "Casey Example") {
+		t.Fatalf("rendered CV missing the edited profile: %q, %v", content, err)
+	}
+}
+
 func TestGenerateRejectsEmptyTemplateFlag(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	root := &cobra.Command{Use: "adparo"}
@@ -17,7 +70,7 @@ func TestGenerateRejectsEmptyTemplateFlag(t *testing.T) {
 	root.SetErr(&stderr)
 	root.PersistentFlags().String("root", t.TempDir(), "")
 	root.AddCommand(NewCommand())
-	root.SetArgs([]string{"generate", "--application", "sample", "--template="})
+	root.SetArgs([]string{"generate", "cv", "sample", "--template="})
 
 	err := root.Execute()
 	if err == nil || !strings.Contains(err.Error(), "--template requires a filename") {
@@ -200,6 +253,6 @@ func runSample(dir string, flags ...string) error {
 	root := &cobra.Command{Use: "adparo", SilenceErrors: true, SilenceUsage: true}
 	root.PersistentFlags().String("root", dir, "")
 	root.AddCommand(NewCommand())
-	root.SetArgs(append([]string{"generate", "--application", "sample"}, flags...))
+	root.SetArgs(append([]string{"generate", "cv", "sample"}, flags...))
 	return root.Execute()
 }

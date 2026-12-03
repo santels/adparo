@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../schemas/responsibilities.schema.json
+# yaml-language-server: $schema=../generator/internal/cli/setup/schemas/responsibilities.schema.json
 responsibilities:
   - id: RESP-001
     title: Technical direction

@@ -5,9 +5,38 @@ and give each application its own layout and list of records to include.
 
 ## Get started
 
-Start with the [sample application](applications/sample/cv.yml), which uses the
-fictional career records in `data/`. [Build the CLI](#installation) and
-[generate the sample CV](#validate-and-generate) to see how the files fit together.
+To see what adparo produces, [generate the sample CV](#validate-and-generate)
+from the fictional records in this repo. To enter your own information,
+[install the CLI](#installation) and start in a separate directory:
+
+```sh
+mkdir my-cv
+cd my-cv
+adparo init
+# Edit your name, headline, and balanced summary in data/profile.yml.
+adparo generate application first-cv
+adparo generate cv first-cv
+```
+
+Open `applications/first-cv/output/cv.md` to see the result. `init` creates
+starter YAML, a default layout, and editor schemas. It skips existing files,
+so you can rerun it to fill in missing files.
+
+To add a job, replace `employers: []` in `data/experience.yml` with an entry
+like this, keeping the schema comment at the top:
+
+```yaml
+employers:
+  - id: EMP-001
+    name: Example Company
+    positions:
+      - id: JOB-001
+        title: Software Engineer
+        start: "2024-07"
+```
+
+Set `end` to a `YYYY-MM` date for a past role. You can leave projects, skills,
+and other lists empty while you put together your first CV.
 
 ## Installation
 
@@ -20,15 +49,12 @@ go -C generator build -o adparo .
 If you prefer to install, from the project root:
 
 ```sh
-cd generator
-go install .
+go -C generator install .
 ```
 
 Go installs `adparo` to `GOBIN`, or `GOPATH/bin` if `GOBIN` is unset. Make sure that directory is on your `PATH`.
 
 ## Structure
-
-The `yaml` files here contain sample data. Feel free to change it based on your own career records.
 
 | Path                         | What it contains                                                                                       |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------ |
@@ -49,13 +75,13 @@ Career records reference each other by ID. adparo derives reverse links from tho
 
 ### Editor validation
 
-JSON Schemas in `schemas/` describe the YAML data, layouts, and application
-files. Each example YAML file has a schema directive that associates it with
-its schema. Editors configured with the Red Hat YAML language server (including
-Neovim and VS Code) can use these directives for completion and feedback.
+Starter YAML and application files have schema directives for editor completion
+and diagnostics. In Neovim, attach `yamlls` to YAML buffers. In VS Code, install
+the Red Hat YAML extension. Run `adparo init` in an existing project if it is
+missing the local `schemas/` directory.
 
-When creating a layout or application, include the appropriate directive at
-the top of the file:
+If you create a layout or application by hand in your project, add its directive
+at the top of the file:
 
 ```yaml
 # In layouts/<name>.yml:
@@ -65,8 +91,8 @@ the top of the file:
 # yaml-language-server: $schema=../../schemas/application.schema.json
 ```
 
-This is _NOT_ required, but it's helpful. The important thing is that you run
-`adparo validate` to validate the references, date ordering, and other rules involving multiple records or files. Keep the schemas aligned with the Go types and validators when changing the format.
+Run `adparo validate` to check references, date ordering, and other rules
+that span records or files.
 
 ## Usage
 
@@ -76,35 +102,41 @@ From the project root:
 
 ```bash
 ./generator/adparo validate
-./generator/adparo generate --application sample
+./generator/adparo generate cv sample
 ```
 
 `validate` checks required fields, IDs, references, dates, layouts, and include
-lists. `generate` writes to `applications/<name>/output/`.
+lists. `generate cv` writes to `applications/<name>/output/`.
 
 | Command                                                          | Output               |
 | ---------------------------------------------------------------- | -------------------- |
-| `./generator/adparo generate --application sample`               | `cv.md`              |
-| `./generator/adparo generate --application sample --format pdf`  | `cv.pdf`             |
-| `./generator/adparo generate --application sample --format both` | `cv.md` and `cv.pdf` |
+| `./generator/adparo generate cv sample`                          | `cv.md`              |
+| `./generator/adparo generate cv sample --format pdf`             | `cv.pdf`             |
+| `./generator/adparo generate cv sample --format both`            | `cv.md` and `cv.pdf` |
 
 PDF output uses a single-column A4 style with embedded fonts and needs no
 external tools at runtime. It preserves line breaks, wraps long lines, and
 flows onto additional pages.
 
-Both commands look for `data/profile.yml` in your working directory and its
-parents. Run them from any project subdirectory, or pass `--root /path/to/adparo`
-to pick a project explicitly.
+`validate` and both `generate` subcommands look for `data/profile.yml` in your
+working directory and its parents. `init` uses the current directory. Pass
+`--root /path/to/my-cv` to target an existing directory explicitly.
 
 ### Add an application
 
-1. Create `applications/<name>/cv.yml`.
-2. Choose a `layout`, optionally override `summary_variant`, and list the records to include.
-3. Run `validate`, then `generate --application <name>`.
+1. Run `adparo generate application acme-backend` to create
+   `applications/acme-backend/cv.yml`. The command reports an error if the
+   configuration already exists.
+2. Edit `cv.yml` to choose a layout, override the summary variant, or select
+   records for this role.
+3. Run `adparo validate`, then `adparo generate cv acme-backend`.
 
 An empty include list means "all" for positions, projects, skills, and
 certifications. Achievements must be listed under `include.achievements` and
 belong to an included project. An omitted or empty list renders no achievements.
+
+To tailor an application with an agent that can read your project and run the
+CLI, see [Tailor a CV with an agent](docs/tailoring-with-an-agent.md).
 
 ### Group skills in a layout
 
@@ -132,7 +164,7 @@ For example, save this as `templates/compact.tmpl`:
 ```
 
 ```bash
-./generator/adparo generate --application sample --template compact.tmpl
+./generator/adparo generate cv sample --template compact.tmpl
 ```
 
 The layout's `sections` list controls which blocks run and in what order. Each

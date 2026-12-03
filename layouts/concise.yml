@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../schemas/layout.schema.json
+# yaml-language-server: $schema=../generator/internal/cli/setup/schemas/layout.schema.json
 name: Concise Lead Software Engineer CV
 summary_variant: balanced
 sections:

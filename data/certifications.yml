@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../schemas/certifications.schema.json
+# yaml-language-server: $schema=../generator/internal/cli/setup/schemas/certifications.schema.json
 certifications:
   - id: CERT-001
     name: "Microsoft Certified: Azure AI Engineer Associate"

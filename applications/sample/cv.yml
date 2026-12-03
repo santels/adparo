@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../../schemas/application.schema.json
+# yaml-language-server: $schema=../../generator/internal/cli/setup/schemas/application.schema.json
 layout: default
 include:
   positions:

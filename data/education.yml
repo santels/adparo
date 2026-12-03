@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=../schemas/education.schema.json
+# yaml-language-server: $schema=../generator/internal/cli/setup/schemas/education.schema.json
 education:
   - id: EDU-001
     institution: The University
