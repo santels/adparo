@@ -34,7 +34,7 @@ var starterFiles = []struct {
 	{"data/skills.yml", "skills: []\n"},
 	{"data/education.yml", "education: []\n"},
 	{"data/certifications.yml", "certifications: []\n"},
-	{"layouts/default.yml", "name: Default CV\nsummary_variant: balanced\n"},
+	{"layouts/default.yml", "name: Default CV\nsummary_variant: balanced\nsections:\n  - header\n  - summary\n  - skills\n  - experience\n  - projects\n  - education\n  - certifications\n"},
 }
 
 func NewCommand() *cobra.Command {
@@ -111,7 +111,7 @@ func runInit(cmd *cobra.Command, _ []string) error {
 			return err
 		}
 	}
-	cmd.Println("Edit data/profile.yml to start your CV.")
+	cmd.Println("Edit data/profile.yml to start your CV. You can also use the agent skill `import-career-data` to import your career data from a source.")
 	return nil
 }
 

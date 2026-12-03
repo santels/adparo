@@ -32,6 +32,33 @@ func TestValidateValidData(t *testing.T) {
 	}
 }
 
+func TestValidateSkillCategory(t *testing.T) {
+	for _, tt := range []struct {
+		category string
+		valid    bool
+	}{
+		{"backend", true},
+		{"cloud-data", true},
+		{"cloud_data", true},
+		{"ai-ml-2", true},
+		{"Cloud", false},
+		{"cloud data", false},
+		{"cloud_data-2", false},
+		{"-cloud", false},
+		{"cloud-", false},
+		{"cloud--data", false},
+	} {
+		t.Run(tt.category, func(t *testing.T) {
+			d := testData()
+			d.Skills.Skills[0].Category = tt.category
+			errs := Validate(d)
+			if got := strings.Contains(strings.Join(errs, "\n"), "category must be kebab-case or snake_case"); got == tt.valid {
+				t.Fatalf("category %q: errors = %v", tt.category, errs)
+			}
+		})
+	}
+}
+
 func TestValidateRequiredFields(t *testing.T) {
 	tests := []struct {
 		name   string

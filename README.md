@@ -19,8 +19,10 @@ adparo generate cv first-cv
 ```
 
 Open `applications/first-cv/output/cv.md` to see the result. `init` creates
-starter YAML, a default layout, and editor schemas. It skips existing files,
-so you can rerun it to fill in missing files.
+starter YAML, a default layout, and editor schemas. It initializes a Git
+repository if the directory is not already inside one. Use `adparo init
+--skip-git` to skip Git setup, including when Git is not installed. It skips
+existing files, so you can rerun it to fill in missing files.
 
 To add a job, replace `employers: []` in `data/experience.yml` with an entry
 like this, keeping the schema comment at the top:
@@ -108,11 +110,15 @@ From the project root:
 `validate` checks required fields, IDs, references, dates, layouts, and include
 lists. `generate cv` writes to `applications/<name>/output/`.
 
-| Command                                                          | Output               |
-| ---------------------------------------------------------------- | -------------------- |
-| `./generator/adparo generate cv sample`                          | `cv.md`              |
-| `./generator/adparo generate cv sample --format pdf`             | `cv.pdf`             |
-| `./generator/adparo generate cv sample --format both`            | `cv.md` and `cv.pdf` |
+CV generation supports two formats: Markdown (`md`) and PDF (`pdf`).
+By default, MD is generated. Use `--format` or `-f` to specify
+the generated output file.
+
+| Command                                               | Output               |
+| ----------------------------------------------------- | -------------------- |
+| `./generator/adparo generate cv sample`               | `cv.md`              |
+| `./generator/adparo generate cv sample --format pdf`  | `cv.pdf`             |
+| `./generator/adparo generate cv sample --format both` | `cv.md` and `cv.pdf` |
 
 PDF output uses a single-column A4 style with embedded fonts and needs no
 external tools at runtime. It preserves line breaks, wraps long lines, and
@@ -134,9 +140,6 @@ working directory and its parents. `init` uses the current directory. Pass
 An empty include list means "all" for positions, projects, skills, and
 certifications. Achievements must be listed under `include.achievements` and
 belong to an included project. An omitted or empty list renders no achievements.
-
-To tailor an application with an agent that can read your project and run the
-CLI, see [Tailor a CV with an agent](docs/tailoring-with-an-agent.md).
 
 ### Group skills in a layout
 
@@ -175,12 +178,19 @@ Each override needs a body and cannot call another template.
 
 Both formats use the same rendered Markdown. The PDF renderer supports headings,
 paragraphs, bold, emphasis, bullet lists, links, and dividers. It reports
-unsupported constructs such as tables, images, and raw HTML. PDF links support
-`http`, `https`, and `mailto` targets; bare web domains are treated as HTTPS.
+unsupported constructs such as tables, images, and raw HTML.
 
-### Run the tests
+## Skills
 
-```bash
-cd generator
-go test ./...
-```
+These agent skills work with a personal adparo project. Install or copy them
+into your agent's skill directory; discovery and installation vary by agent.
+
+- [`import-career-data`](skills/import-career-data/SKILL.md) maps a
+  résumé or career notes into your YAML. For example: "Use
+  `import-career-data` to import `career-notes.md`. Ask me about missing or
+  conflicting details."
+- [`tailor-cv`](skills/tailor-cv/SKILL.md) selects existing records
+  for a job description and previews the CV. For example: "Use `tailor-cv`
+  for application `acme-backend` and `applications/acme-backend/job.md`."
+
+Review imported records and rendered CVs before sending them.

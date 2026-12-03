@@ -2,8 +2,11 @@ package career
 
 import (
 	"fmt"
+	"regexp"
 	"strings"
 )
+
+var skillCategoryPattern = regexp.MustCompile(`^([a-z0-9]+(-[a-z0-9]+)*|[a-z0-9]+(_[a-z0-9]+)*)$`)
 
 func Validate(d Data) []string {
 	var errs []string
@@ -34,6 +37,9 @@ func Validate(d Data) []string {
 		checkUniqueID(skillIDs, "skill", s.ID, &errs)
 		if strings.TrimSpace(s.Name) == "" || strings.TrimSpace(s.Category) == "" {
 			errs = append(errs, "skill "+s.ID+": name and category are required")
+		}
+		if strings.TrimSpace(s.Category) != "" && !skillCategoryPattern.MatchString(s.Category) {
+			errs = append(errs, "skill "+s.ID+": category must be kebab-case or snake_case")
 		}
 	}
 
