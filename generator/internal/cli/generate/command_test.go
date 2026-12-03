@@ -103,6 +103,69 @@ func TestGenerateBothPreservesOutputsWhenPDFRenderingFails(t *testing.T) {
 	}
 }
 
+func TestGenerateBothPreservesMarkdownWhenPDFDestinationIsInvalid(t *testing.T) {
+	dir := sampleProject(t)
+	output := filepath.Join(dir, "applications", "sample", "output")
+	if err := os.MkdirAll(filepath.Join(output, "cv.pdf"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	mdPath := filepath.Join(output, "cv.md")
+	writeFile(t, mdPath, "previous Markdown")
+
+	err := runSample(dir, "--format", "both")
+	if err == nil || !strings.Contains(err.Error(), "cv.pdf") {
+		t.Fatalf("generate error = %v, want invalid PDF destination error", err)
+	}
+	got, err := os.ReadFile(mdPath)
+	if err != nil || string(got) != "previous Markdown" {
+		t.Fatalf("Markdown = %q, %v; want previous Markdown", got, err)
+	}
+	if err := os.Remove(filepath.Join(output, "cv.pdf")); err != nil {
+		t.Fatal(err)
+	}
+	if err := runSample(dir, "--format", "both"); err != nil {
+		t.Fatalf("retry: %v", err)
+	}
+}
+
+func TestGenerateRejectsSymlinkedOutputDirectory(t *testing.T) {
+	dir := sampleProject(t)
+	outside := t.TempDir()
+	link := filepath.Join(dir, "applications", "sample", "output")
+	if err := os.Symlink(outside, link); err != nil {
+		t.Skipf("could not create symlink: %v", err)
+	}
+	if err := runSample(dir); err == nil {
+		t.Fatal("generate succeeded with a symlinked output directory")
+	}
+	files, err := os.ReadDir(outside)
+	if err != nil || len(files) != 0 {
+		t.Fatalf("outside output = %v, %v; want no files", files, err)
+	}
+}
+
+func TestGenerateRendersPlainTextInBothFormats(t *testing.T) {
+	dir := sampleProject(t)
+	profile := filepath.Join(dir, "data", "profile.yml")
+	data, err := os.ReadFile(profile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, profile, strings.Replace(string(data), "headline: Lead Software Engineer",
+		`headline: 'Engineer <Platform> &lt; [R&D]'`, 1))
+
+	if err := runSample(dir, "--format", "both"); err != nil {
+		t.Fatal(err)
+	}
+	got, err := os.ReadFile(filepath.Join(dir, "applications", "sample", "output", "cv.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Contains(got, []byte(`**Engineer \<Platform\> &amp;lt; \[R&D\]**`)) {
+		t.Errorf("Markdown headline not escaped: %s", got)
+	}
+}
+
 func sampleProject(t *testing.T) string {
 	t.Helper()
 	dir := t.TempDir()

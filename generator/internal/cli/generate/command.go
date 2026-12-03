@@ -79,7 +79,13 @@ func runGenerate(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("career data validation failed")
 	}
 
-	app, err := cv.LoadApplication(root, appName)
+	appDir, err := cv.OpenApplication(root, appName)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = appDir.Close() }()
+
+	app, err := cv.LoadApplication(appDir)
 	if err != nil {
 		return err
 	}
@@ -125,10 +131,6 @@ func runGenerate(cmd *cobra.Command, args []string) error {
 		return err
 	}
 
-	type output struct {
-		name string
-		data []byte
-	}
 	outputs := make([]output, 0, 2)
 	if format != "pdf" {
 		outputs = append(outputs, output{name: "cv.md", data: []byte(markdown)})
@@ -141,17 +143,11 @@ func runGenerate(cmd *cobra.Command, args []string) error {
 		outputs = append(outputs, output{name: "cv.pdf", data: document})
 	}
 
-	outputDir := filepath.Join(root, "applications", appName, "output")
-	if err := os.MkdirAll(outputDir, 0o755); err != nil {
-		return fmt.Errorf("create output directory: %w", err)
+	if err := writeOutputs(appDir, outputs); err != nil {
+		return err
 	}
-
 	for _, output := range outputs {
-		path := filepath.Join(outputDir, output.name)
-		if err := os.WriteFile(path, output.data, 0o644); err != nil {
-			return fmt.Errorf("write generated CV %s: %w", path, err)
-		}
-		cmd.Printf("Generated %s!\n", path)
+		cmd.Printf("Generated %s!\n", filepath.Join(appDir.Name(), "output", output.name))
 	}
 
 	return nil
@@ -170,7 +166,7 @@ func renderMarkdown(root, name string, view cv.View) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("open templates directory %q: %w", dir, err)
 	}
-	defer templates.Close()
+	defer func() { _ = templates.Close() }()
 
 	path := filepath.Join(dir, name)
 	source, err := templates.ReadFile(name)

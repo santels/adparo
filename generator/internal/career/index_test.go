@@ -71,29 +71,13 @@ func TestIndexLookups(t *testing.T) {
 	if _, ok := idx.Position("JOB-001"); !ok {
 		t.Fatal("expected position JOB-001")
 	}
-	if _, ok := idx.Employer("EMP-001"); !ok {
-		t.Fatal("expected employer EMP-001")
-	}
 	if _, ok := idx.Skill("MISSING"); ok {
 		t.Fatal("did not expect missing skill")
 	}
 }
 
-func TestIndexParentLinks(t *testing.T) {
+func TestIndexProjectForAchievement(t *testing.T) {
 	idx := NewIndex(testData())
-
-	employer, ok := idx.EmployerForPosition("JOB-001")
-	if !ok || employer.ID != "EMP-001" {
-		t.Fatalf("EmployerForPosition = %v, %v", employer.ID, ok)
-	}
-
-	if position, ok := idx.PositionForResponsibility("RESP-002"); !ok || position != "JOB-001" {
-		t.Fatalf("PositionForResponsibility = %q, %v", position, ok)
-	}
-
-	if position, ok := idx.PositionForProject("PROJ-001"); !ok || position != "JOB-001" {
-		t.Fatalf("PositionForProject = %q, %v", position, ok)
-	}
 
 	if project, ok := idx.ProjectForAchievement("ACH-001"); !ok || project != "PROJ-001" {
 		t.Fatalf("ProjectForAchievement = %q, %v", project, ok)

@@ -1,12 +1,14 @@
 package cv
 
 import (
-	"adparo/internal/utils"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"sort"
 	"strings"
+
+	"adparo/internal/utils"
 )
 
 const (
@@ -47,22 +49,49 @@ type LayoutSource struct {
 	File LayoutFile
 }
 
-func LoadApplication(root, name string) (ApplicationFile, error) {
+func OpenApplication(root, name string) (*os.Root, error) {
+	if !validConfigName(name) {
+		return nil, fmt.Errorf("invalid application name %q: use a directory name from applications/", name)
+	}
+	applications, err := openConfigDir(root, "applications")
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = applications.Close() }()
+
+	dir, err := openDir(applications, name)
+	if err != nil {
+		return nil, fmt.Errorf("open application %s: %w", name, err)
+	}
+	return dir, nil
+}
+
+func LoadApplication(dir *os.Root) (ApplicationFile, error) {
 	var app ApplicationFile
 
-	fullPath := filepath.Join(root, "applications", name, "cv.yml")
-	if err := utils.LoadYAML(fullPath, &app); err != nil {
-		return ApplicationFile{}, fmt.Errorf("load application %s: %w", name, err)
+	if err := utils.LoadYAMLWith(dir.Open, "cv.yml", &app); err != nil {
+		return ApplicationFile{}, fmt.Errorf("load application %s: %w", dir.Name(), err)
 	}
 
 	return app, nil
 }
 
 func LoadLayout(root, name string) (LayoutFile, error) {
-	var layout LayoutFile
+	if !validConfigName(name) {
+		return LayoutFile{}, fmt.Errorf("invalid layout name %q: use a name from layouts/", name)
+	}
+	dir, err := openConfigDir(root, "layouts")
+	if err != nil {
+		return LayoutFile{}, err
+	}
+	defer func() { _ = dir.Close() }()
 
-	fullPath := filepath.Join(root, "layouts", name+".yml")
-	if err := utils.LoadYAML(fullPath, &layout); err != nil {
+	return loadLayout(dir, name)
+}
+
+func loadLayout(dir *os.Root, name string) (LayoutFile, error) {
+	var layout LayoutFile
+	if err := utils.LoadYAMLWith(dir.Open, name+".yml", &layout); err != nil {
 		return LayoutFile{}, fmt.Errorf("load layout %s: %w", name, err)
 	}
 
@@ -70,27 +99,32 @@ func LoadLayout(root, name string) (LayoutFile, error) {
 }
 
 func LoadApplications(root string) ([]ApplicationSource, error) {
-	dir := filepath.Join(root, "applications")
-	entries, err := os.ReadDir(dir)
+	dir, err := openConfigDir(root, "applications")
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = dir.Close() }()
+
+	entries, err := fs.ReadDir(dir.FS(), ".")
 	if err != nil {
 		return nil, fmt.Errorf("read applications: %w", err)
 	}
 
-	var names []string
+	var sources []ApplicationSource
 	for _, entry := range entries {
 		if !entry.IsDir() {
 			continue
 		}
-		if _, err := os.Stat(filepath.Join(dir, entry.Name(), "cv.yml")); err != nil {
-			return nil, fmt.Errorf("application %s: missing cv.yml", entry.Name())
+		name := entry.Name()
+		if !validConfigName(name) {
+			return nil, fmt.Errorf("invalid application directory name %q", name)
 		}
-		names = append(names, entry.Name())
-	}
-	sort.Strings(names)
-
-	sources := make([]ApplicationSource, 0, len(names))
-	for _, name := range names {
-		app, err := LoadApplication(root, name)
+		appDir, err := openDir(dir, name)
+		if err != nil {
+			return nil, err
+		}
+		app, err := LoadApplication(appDir)
+		_ = appDir.Close()
 		if err != nil {
 			return nil, err
 		}
@@ -101,8 +135,13 @@ func LoadApplications(root string) ([]ApplicationSource, error) {
 }
 
 func LoadLayouts(root string) ([]LayoutSource, error) {
-	dir := filepath.Join(root, "layouts")
-	entries, err := os.ReadDir(dir)
+	dir, err := openConfigDir(root, "layouts")
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = dir.Close() }()
+
+	entries, err := fs.ReadDir(dir.FS(), ".")
 	if err != nil {
 		return nil, fmt.Errorf("read layouts: %w", err)
 	}
@@ -112,13 +151,17 @@ func LoadLayouts(root string) ([]LayoutSource, error) {
 		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".yml") {
 			continue
 		}
-		names = append(names, strings.TrimSuffix(entry.Name(), ".yml"))
+		name := strings.TrimSuffix(entry.Name(), ".yml")
+		if !validConfigName(name) {
+			return nil, fmt.Errorf("invalid layout filename %q", entry.Name())
+		}
+		names = append(names, name)
 	}
 	sort.Strings(names)
 
 	sources := make([]LayoutSource, 0, len(names))
 	for _, name := range names {
-		layout, err := LoadLayout(root, name)
+		layout, err := loadLayout(dir, name)
 		if err != nil {
 			return nil, err
 		}
@@ -126,4 +169,28 @@ func LoadLayouts(root string) ([]LayoutSource, error) {
 	}
 
 	return sources, nil
+}
+
+func validConfigName(name string) bool {
+	return filepath.IsLocal(name) && name != "." && !strings.ContainsAny(name, `/\`)
+}
+
+func openConfigDir(root, name string) (*os.Root, error) {
+	project, err := os.OpenRoot(root)
+	if err != nil {
+		return nil, fmt.Errorf("open project: %w", err)
+	}
+	defer func() { _ = project.Close() }()
+	return openDir(project, name)
+}
+
+func openDir(root *os.Root, name string) (*os.Root, error) {
+	info, err := root.Lstat(name)
+	if err != nil {
+		return nil, err
+	}
+	if !info.IsDir() {
+		return nil, fmt.Errorf("%s is not a directory", filepath.Join(root.Name(), name))
+	}
+	return root.OpenRoot(name)
 }

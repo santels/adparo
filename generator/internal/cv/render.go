@@ -3,6 +3,7 @@ package cv
 import (
 	_ "embed"
 	"fmt"
+	"regexp"
 	"strings"
 	"text/template"
 	"text/template/parse"
@@ -10,6 +11,24 @@ import (
 
 //go:embed default.tmpl
 var defaultTemplate string
+
+var plainTextReplacer = strings.NewReplacer(
+	"\r\n", " ", "\r", " ", "\n", " ",
+	`\`, `\\`, "*", `\*`, "_", `\_`, "`", "\\`", "~", `\~`,
+	"[", `\[`, "]", `\]`, "<", `\<`, ">", `\>`, "|", `\|`,
+)
+
+var (
+	blockMarker     = regexp.MustCompile(`^([0-9]{1,9})?([#=+.)-])([#=+-]*)([ \t]|$)`)
+	entityReference = regexp.MustCompile(`&(#(?:[0-9]+|[xX][0-9a-fA-F]+)|[a-zA-Z][a-zA-Z0-9]*);`)
+)
+
+func plainText(value string) string {
+	text := plainTextReplacer.Replace(strings.TrimSpace(value))
+	text = entityReference.ReplaceAllString(text, "&amp;${1};")
+	text = strings.ReplaceAll(text, " #", ` \#`)
+	return blockMarker.ReplaceAllString(text, `${1}\${2}${3}${4}`)
+}
 
 func RenderMarkdown(view View) (string, error) {
 	return renderMarkdown(view, nil)
@@ -20,7 +39,7 @@ func RenderMarkdownWithTemplate(view View, source string) (string, error) {
 	if _, err := custom.Parse(source); err != nil {
 		return "", fmt.Errorf("parse section definitions: %w", err)
 	}
-	if !parse.IsEmptyTree(custom.Tree.Root) {
+	if !parse.IsEmptyTree(custom.Root) {
 		return "", fmt.Errorf("template must contain only named section definitions")
 	}
 
@@ -32,10 +51,10 @@ func RenderMarkdownWithTemplate(view View, source string) (string, error) {
 		if !sectionNames[section.Name()] {
 			return "", fmt.Errorf("unknown template section %q", section.Name())
 		}
-		if parse.IsEmptyTree(section.Tree.Root) {
+		if parse.IsEmptyTree(section.Root) {
 			return "", fmt.Errorf("template section %q is empty", section.Name())
 		}
-		if call := findTemplateCall(section.Tree.Root); call != nil {
+		if call := findTemplateCall(section.Root); call != nil {
 			return "", fmt.Errorf("template section %q cannot call template %q", section.Name(), call.Name)
 		}
 		overrides = append(overrides, section)
@@ -76,7 +95,7 @@ func findTemplateCall(list *parse.ListNode) *parse.TemplateNode {
 }
 
 func renderMarkdown(view View, overrides []*template.Template) (string, error) {
-	tmpl, err := template.New("default.tmpl").Parse(defaultTemplate)
+	tmpl, err := template.New("default.tmpl").Funcs(template.FuncMap{"plain": plainText}).Parse(defaultTemplate)
 	if err != nil {
 		return "", fmt.Errorf("parse Markdown template: %w", err)
 	}

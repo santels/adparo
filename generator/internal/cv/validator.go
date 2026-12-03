@@ -12,8 +12,8 @@ func ValidateLayout(d career.Data, layout LayoutFile) (errs, warnings []string) 
 	}
 	if strings.TrimSpace(layout.SummaryVariant) == "" {
 		errs = append(errs, "summary_variant is required")
-	} else if _, ok := d.Profile.Profile.Summaries[layout.SummaryVariant]; !ok {
-		errs = append(errs, fmt.Sprintf("unknown summary variant %q", layout.SummaryVariant))
+	} else if _, err := lookupSummary(d, layout.SummaryVariant); err != nil {
+		errs = append(errs, err.Error())
 	}
 
 	seenSections := map[string]bool{}
@@ -73,10 +73,8 @@ func ValidateApplication(d career.Data, app ApplicationFile) (errs, warnings []s
 		errs = append(errs, "layout is required")
 	}
 	if app.SummaryVariant != "" {
-		if _, ok := d.Profile.Profile.Summaries[app.SummaryVariant]; !ok {
-			errs = append(errs, fmt.Sprintf(
-				"unknown summary variant %q", app.SummaryVariant,
-			))
+		if _, err := lookupSummary(d, app.SummaryVariant); err != nil {
+			errs = append(errs, err.Error())
 		}
 	}
 
@@ -111,6 +109,17 @@ func ValidateApplication(d career.Data, app ApplicationFile) (errs, warnings []s
 	}
 
 	return errs, warnings
+}
+
+func lookupSummary(d career.Data, variant string) (string, error) {
+	summary, ok := d.Profile.Profile.Summaries[variant]
+	if !ok {
+		return "", fmt.Errorf("unknown summary variant %q", variant)
+	}
+	if strings.TrimSpace(summary) == "" {
+		return "", fmt.Errorf("empty summary variant %q", variant)
+	}
+	return summary, nil
 }
 
 func checkInclude(kind string, ids []string, exists func(string) bool, errs *[]string) {

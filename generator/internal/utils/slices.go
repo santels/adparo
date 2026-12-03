@@ -1,6 +1,5 @@
 package utils
 
-// FilterByIDs returns items in the requested ID order and skips unknown IDs.
 func FilterByIDs[E any](
 	all []E,
 	want []string,

@@ -1,12 +1,12 @@
 package cv
 
 import (
-	"adparo/internal/career"
-	"adparo/internal/utils"
 	"fmt"
 	"sort"
-	"strings"
 	"time"
+
+	"adparo/internal/career"
+	"adparo/internal/utils"
 )
 
 func BuildView(
@@ -24,9 +24,9 @@ func BuildView(
 		return View{}, fmt.Errorf("no summary variant selected")
 	}
 
-	summary, ok := data.Profile.Profile.Summaries[variant]
-	if !ok || strings.TrimSpace(summary) == "" {
-		return View{}, fmt.Errorf("unknown or empty summary variant: %s", variant)
+	summary, err := lookupSummary(data, variant)
+	if err != nil {
+		return View{}, err
 	}
 
 	sections := layout.Sections
@@ -80,15 +80,6 @@ func buildEmployers(
 	include := idSet(wanted)
 
 	var views []EmployerView
-	latestStart := map[string]string{}
-	for _, employer := range data.Experience.Employers {
-		for _, position := range employer.Positions {
-			if current, ok := latestStart[employer.ID]; !ok || monthAfter(position.Start, current) {
-				latestStart[employer.ID] = position.Start
-			}
-		}
-	}
-
 	for _, employer := range data.Experience.Employers {
 		var positions []PositionView
 		for _, position := range employer.Positions {
@@ -131,8 +122,8 @@ func buildEmployers(
 	}
 
 	sort.SliceStable(views, func(i, j int) bool {
-		a := latestStart[views[i].ID]
-		b := latestStart[views[j].ID]
+		a := views[i].Positions[0].Start
+		b := views[j].Positions[0].Start
 		if a == b {
 			return views[i].Name < views[j].Name
 		}

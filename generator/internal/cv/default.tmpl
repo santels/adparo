@@ -1,7 +1,7 @@
-{{define "header"}}# {{.Name}}
-**{{.Headline}}**
+{{define "header"}}# {{plain .Name}}
+**{{plain .Headline}}**
 
-{{.Location}}{{if .Contact.Email}} | [{{.Contact.Email}}](mailto:{{.Contact.Email}}){{end}}{{if .Contact.Phone}} | {{.Contact.Phone}}{{end}}{{if .Contact.LinkedIn}} | [LinkedIn]({{.Contact.LinkedIn}}){{end}}{{if .Contact.GitHub}} | [GitHub]({{.Contact.GitHub}}){{end}}{{if .Contact.Website}} | [Website]({{.Contact.Website}}){{end}}
+{{plain .Location}}{{if .Contact.Email}} | [{{plain .Contact.Email}}](mailto:{{.Contact.Email}}){{end}}{{if .Contact.Phone}} | {{plain .Contact.Phone}}{{end}}{{if .Contact.LinkedIn}} | [LinkedIn]({{.Contact.LinkedIn}}){{end}}{{if .Contact.GitHub}} | [GitHub]({{.Contact.GitHub}}){{end}}{{if .Contact.Website}} | [Website]({{.Contact.Website}}){{end}}
 
 ---
 
@@ -13,37 +13,37 @@
 {{end}}
 
 {{define "skills"}}## TECHNICAL SKILLS
-{{range .SkillGroups}}{{if .Label}}**{{.Label}}:** {{range $i, $skill := .Skills}}{{if $i}}, {{end}}{{$skill.Name}}{{end}}
-{{else}}{{range .Skills}}- {{.Name}}
+{{range .SkillGroups}}{{if .Label}}**{{plain .Label}}:** {{range $i, $skill := .Skills}}{{if $i}}, {{end}}{{plain $skill.Name}}{{end}}
+{{else}}{{range .Skills}}- {{plain .Name}}
 {{end}}{{end}}{{end}}
 {{end}}
 
 {{define "experience"}}## WORK EXPERIENCE
-{{range .Employers}}### {{.Name}}
-{{if .Location}}{{.Location}}
-{{end}}{{range .Positions}}**{{.Title}}** ({{.Start}}–{{if .End}}{{.End}}{{else}}Present{{end}})
+{{range .Employers}}### {{plain .Name}}
+{{if .Location}}{{plain .Location}}
+{{end}}{{range .Positions}}**{{plain .Title}}** ({{.Start}}–{{if .End}}{{.End}}{{else}}Present{{end}})
 {{range .Responsibilities}}- {{.Statement}}
 {{end}}
 {{end}}{{end}}{{end}}
 
 {{define "projects"}}## PROJECTS
-{{range .Projects}}### {{.Name}}
-{{if .Role}}*{{.Role}}*
+{{range .Projects}}### {{plain .Name}}
+{{if .Role}}*{{plain .Role}}*
 {{end}}
 {{.Description}}
 
-{{if .Skills}}**Skills:** {{range $i, $skill := .Skills}}{{if $i}}, {{end}}{{$skill.Name}}{{end}}
+{{if .Skills}}**Skills:** {{range $i, $skill := .Skills}}{{if $i}}, {{end}}{{plain $skill.Name}}{{end}}
 {{end}}
 {{range .Achievements}}- {{.ShortStatement}}
 {{end}}
 {{end}}{{end}}
 
 {{define "education"}}## EDUCATION
-{{range .Education}}**{{.Degree}}{{if .Field}}, {{.Field}}{{end}}**
-{{.Institution}}{{if .GraduationYear}}, {{.GraduationYear}}{{end}}
+{{range .Education}}**{{plain .Degree}}{{if .Field}}, {{plain .Field}}{{end}}**
+{{plain .Institution}}{{if .GraduationYear}}, {{.GraduationYear}}{{end}}
 {{end}}
 {{end}}
 
 {{define "certifications"}}## CERTIFICATIONS
-{{range .Certifications}}- {{.Name}} ({{.Issuer}})
+{{range .Certifications}}- {{plain .Name}} ({{plain .Issuer}})
 {{end}}{{end}}

@@ -17,7 +17,7 @@ import (
 
 func Render(markdown []byte) ([]byte, error) {
 	if !utf8.Valid(markdown) {
-		return nil, fmt.Errorf("Markdown must be valid UTF-8")
+		return nil, fmt.Errorf("markdown must be valid UTF-8")
 	}
 	parser := goldmark.New(goldmark.WithExtensions(
 		extension.Table, extension.Strikethrough, extension.TaskList,
@@ -42,7 +42,7 @@ func (d document) blocks(parent ast.Node, source []byte, indent float64, bullet 
 		}
 		switch n := node.(type) {
 		case *ast.Paragraph, *ast.TextBlock, *ast.Heading:
-			spans, err := blockSpans(node, source)
+			spans, err := inlineSpans(node, source, span{}, nil)
 			if err != nil {
 				return err
 			}
@@ -75,22 +75,6 @@ func (d document) blocks(parent ast.Node, source []byte, indent float64, bullet 
 		d.paragraph(nil, indent, true)
 	}
 	return nil
-}
-
-func blockSpans(node ast.Node, source []byte) ([]span, error) {
-	spans, err := inlineSpans(node, source, span{}, nil)
-	if err != nil {
-		return nil, err
-	}
-	const firstUnsupportedCharacter = '\uffff'
-	for _, run := range spans {
-		for _, char := range run.text {
-			if char >= firstUnsupportedCharacter {
-				return nil, fmt.Errorf("unsupported PDF character %U", char)
-			}
-		}
-	}
-	return spans, nil
 }
 
 func inlineSpans(parent ast.Node, source []byte, style span, spans []span) ([]span, error) {
@@ -134,6 +118,11 @@ func inlineSpans(parent ast.Node, source []byte, style span, spans []span) ([]sp
 				return nil, err
 			}
 			continue
+		}
+		for _, char := range run.text {
+			if char >= '\uffff' {
+				return nil, fmt.Errorf("unsupported PDF character %U", char)
+			}
 		}
 		spans = append(spans, run)
 		if lineBreak {

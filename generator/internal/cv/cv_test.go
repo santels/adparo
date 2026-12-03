@@ -1,11 +1,12 @@
 package cv
 
 import (
-	"adparo/internal/career"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"adparo/internal/career"
 )
 
 const testRoot = "../../.."
@@ -18,7 +19,16 @@ func loadSample(t *testing.T) (career.Data, ApplicationFile, LayoutFile) {
 		t.Fatalf("LoadData: %v", err)
 	}
 
-	app, err := LoadApplication(testRoot, "sample")
+	appDir, err := OpenApplication(testRoot, "sample")
+	if err != nil {
+		t.Fatalf("OpenApplication: %v", err)
+	}
+	defer func() {
+		if err := appDir.Close(); err != nil {
+			t.Fatalf("close application directory: %v", err)
+		}
+	}()
+	app, err := LoadApplication(appDir)
 	if err != nil {
 		t.Fatalf("LoadApplication: %v", err)
 	}
@@ -58,6 +68,33 @@ func TestLoadApplicationsMissingFile(t *testing.T) {
 	_, err := LoadApplications(root)
 	if err == nil || !strings.Contains(err.Error(), "broken") {
 		t.Fatalf("error = %v", err)
+	}
+}
+
+func TestLoadConfigRequiresLocalNames(t *testing.T) {
+	if _, err := OpenApplication(testRoot, "nested/sample"); err == nil {
+		t.Error("opened an application with a multi-component name")
+	}
+	if _, err := LoadLayout(testRoot, "nested/default"); err == nil {
+		t.Error("loaded a layout with a multi-component name")
+	}
+}
+
+func TestLoadLayoutRejectsSymlinkOutsideLayouts(t *testing.T) {
+	root := t.TempDir()
+	layouts := filepath.Join(root, "layouts")
+	if err := os.Mkdir(layouts, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(root, "example.yml")
+	if err := os.WriteFile(path, []byte("name: Example\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(path, filepath.Join(layouts, "example.yml")); err != nil {
+		t.Skipf("could not create symlink: %v", err)
+	}
+	if _, err := LoadLayout(root, "example"); err == nil {
+		t.Fatal("loaded a layout from outside layouts/")
 	}
 }
 
@@ -157,6 +194,18 @@ func TestApplicationValidation(t *testing.T) {
 	})
 }
 
+func TestValidateEmptySummaryVariant(t *testing.T) {
+	data, app, layout := loadSample(t)
+	data.Profile.Profile.Summaries["blank"] = " \t"
+	layout.SummaryVariant = "blank"
+	app.SummaryVariant = "blank"
+
+	layoutErrs, _ := ValidateLayout(data, layout)
+	appErrs, _ := ValidateApplication(data, app)
+	assertContains(t, layoutErrs, `empty summary variant "blank"`)
+	assertContains(t, appErrs, `empty summary variant "blank"`)
+}
+
 func TestBuildViewSample(t *testing.T) {
 	data, app, layout := loadSample(t)
 
@@ -235,6 +284,20 @@ func TestBuildViewIncludeOrder(t *testing.T) {
 
 	if len(view.Projects) != 2 || view.Projects[0].ID != "PROJ-003" || view.Projects[1].ID != "PROJ-001" {
 		t.Fatalf("projects = %+v", view.Projects)
+	}
+}
+
+func TestBuildViewOrdersEmployersByVisiblePositions(t *testing.T) {
+	data, app, layout := loadSample(t)
+	app.Include.Positions = []string{"JOB-002", "JOB-003"}
+	data.Experience.Employers[1].Positions[0].Start = "2023-01"
+
+	view, err := BuildView(data, app, layout)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(view.Employers) != 2 || view.Employers[0].Name != "Pi Digital" {
+		t.Errorf("employers = %+v, want Pi Digital first", view.Employers)
 	}
 }
 
