@@ -4,14 +4,12 @@ import (
 	"strings"
 
 	"codeberg.org/go-pdf/fpdf"
-	"golang.org/x/image/font/gofont/gobold"
-	"golang.org/x/image/font/gofont/gobolditalic"
-	"golang.org/x/image/font/gofont/goitalic"
-	"golang.org/x/image/font/gofont/goregular"
+	"github.com/go-opentype/fonts/inter"
 )
 
 const (
-	margin       = 17.0
+	blockMargin  = 14.0
+	inlineMargin = 16.0
 	bodySize     = 10.5
 	bodyHeight   = 5.0
 	bulletIndent = 5.0
@@ -32,17 +30,17 @@ type document struct {
 
 func newDocument() document {
 	pdf := fpdf.New("P", "mm", "A4", "")
-	pdf.SetMargins(margin, margin, margin)
+	pdf.SetMargins(inlineMargin, blockMargin, inlineMargin)
 	pdf.SetCellMargin(0)
-	pdf.SetAutoPageBreak(false, margin)
+	pdf.SetAutoPageBreak(false, inlineMargin)
 	pdf.SetDrawColor(145, 145, 145)
-	pdf.AddUTF8FontFromBytes("Go", "", goregular.TTF)
-	pdf.AddUTF8FontFromBytes("Go", "B", gobold.TTF)
-	pdf.AddUTF8FontFromBytes("Go", "I", goitalic.TTF)
-	pdf.AddUTF8FontFromBytes("Go", "BI", gobolditalic.TTF)
+	pdf.AddUTF8FontFromBytes("Inter", "", inter.TTF)
+	pdf.AddUTF8FontFromBytes("Inter", "B", inter.BoldTTF)
+	pdf.AddUTF8FontFromBytes("Inter", "I", inter.ItalicTTF)
+	pdf.AddUTF8FontFromBytes("Inter", "BI", inter.BoldItalicTTF)
 	pdf.AddPage()
 	width, height := pdf.GetPageSize()
-	return document{pdf: pdf, right: width - margin, bottom: height - margin}
+	return document{pdf: pdf, right: width - inlineMargin, bottom: height - blockMargin}
 }
 
 func (d document) paragraph(spans []span, indent float64, bullet bool) {
@@ -55,12 +53,12 @@ func (d document) paragraph(spans []span, indent float64, bullet bool) {
 		mark = "•"
 	}
 	d.lines(spans, mark, lineStyle{
-		x: margin + indent, size: bodySize, height: bodyHeight, after: gap,
+		x: inlineMargin + indent, size: bodySize, height: bodyHeight, after: gap,
 	})
 }
 
 func (d document) heading(spans []span, indent float64, level int, hasNext bool) {
-	style := lineStyle{x: margin + indent, before: 2, after: 1, size: 11, height: 5.5}
+	style := lineStyle{x: inlineMargin + indent, before: 2, after: 1, size: 11, height: 5.5}
 	switch level {
 	case 1:
 		style.size, style.height, style.before = 22, 10, 0
@@ -80,7 +78,7 @@ func (d document) divider(indent float64) {
 	const height = 4.0
 	d.ensurePageSpace(height)
 	y := d.pdf.GetY()
-	d.pdf.Line(margin+indent, y+height/2, d.right, y+height/2)
+	d.pdf.Line(inlineMargin+indent, y+height/2, d.right, y+height/2)
 	d.pdf.SetY(y + height)
 }
 
@@ -170,5 +168,5 @@ func (d document) setFont(run span, size float64) {
 	if run.italic {
 		style += "I"
 	}
-	d.pdf.SetFont("Go", style, size)
+	d.pdf.SetFont("Inter", style, size)
 }

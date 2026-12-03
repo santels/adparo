@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 
@@ -37,13 +38,15 @@ var starterFiles = []struct {
 }
 
 func NewCommand() *cobra.Command {
-	return &cobra.Command{
+	cmd := &cobra.Command{
 		Use:          "init",
 		Short:        "Create starter YAML in the current directory",
 		Args:         cobra.NoArgs,
 		SilenceUsage: true,
 		RunE:         runInit,
 	}
+	cmd.Flags().Bool("skip-git", false, "Skip Git repository initialization")
+	return cmd
 }
 
 func runInit(cmd *cobra.Command, _ []string) error {
@@ -59,6 +62,16 @@ func runInit(cmd *cobra.Command, _ []string) error {
 		return fmt.Errorf("open init directory: %w", err)
 	}
 	defer func() { _ = root.Close() }()
+
+	skipGit, err := cmd.Flags().GetBool("skip-git")
+	if err != nil {
+		return err
+	}
+	if !skipGit {
+		if err := initGit(cmd, path); err != nil {
+			return err
+		}
+	}
 
 	for _, name := range []string{"data", "layouts", "applications", "schemas"} {
 		if err := root.Mkdir(name, 0o755); err != nil && !errors.Is(err, fs.ErrExist) {
@@ -99,6 +112,29 @@ func runInit(cmd *cobra.Command, _ []string) error {
 		}
 	}
 	cmd.Println("Edit data/profile.yml to start your CV.")
+	return nil
+}
+
+func initGit(cmd *cobra.Command, path string) error {
+	check := exec.Command("git", "rev-parse", "--is-inside-work-tree")
+	check.Dir = path
+	output, err := check.Output()
+	if err != nil {
+		var exitErr *exec.ExitError
+		if !errors.As(err, &exitErr) || exitErr.ExitCode() != 128 || !strings.Contains(string(exitErr.Stderr), "not a git repository") {
+			return fmt.Errorf("check git repository: %w", err)
+		}
+		init := exec.Command("git", "init")
+		init.Dir = path
+		result, err := init.CombinedOutput()
+		if err != nil {
+			return fmt.Errorf("initialize git repository: %s: %w", strings.TrimSpace(string(result)), err)
+		}
+		cmd.Println("Initialized Git repository")
+	} else if strings.TrimSpace(string(output)) != "true" {
+		return fmt.Errorf("init directory is not a Git working tree")
+	}
+
 	return nil
 }
 

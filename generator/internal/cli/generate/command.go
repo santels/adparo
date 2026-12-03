@@ -33,6 +33,7 @@ func NewCommand() *cobra.Command {
 
 	cmd.AddCommand(render, &cobra.Command{
 		Use:          "application <name>",
+		Aliases:      []string{"app"},
 		Short:        "Create an editable application configuration",
 		Args:         cobra.ExactArgs(1),
 		SilenceUsage: true,

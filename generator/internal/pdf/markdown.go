@@ -58,7 +58,7 @@ func (d document) blocks(parent ast.Node, source []byte, indent float64, bullet 
 			if n.IsOrdered() {
 				return fmt.Errorf("unsupported Markdown in PDF: ordered list")
 			}
-			if margin+indent+bulletIndent >= d.right {
+			if inlineMargin+indent+bulletIndent >= d.right {
 				return fmt.Errorf("bullet list is nested too deeply for the PDF page")
 			}
 			for item := n.FirstChild(); item != nil; item = item.NextSibling() {
