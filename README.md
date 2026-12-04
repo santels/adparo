@@ -5,9 +5,9 @@ and give each application its own layout and list of records to include.
 
 ## Get started
 
-To see what adparo produces, [generate the sample CV](#validate-and-generate)
-from the fictional records in this repo. To enter your own information,
-[install the CLI](#installation) and start in a separate directory:
+[Generate the sample CV](#validate-and-generate) using the fictional records
+in this repo. To make your own CV, [install the CLI](#installation) and start
+in a separate directory:
 
 ```sh
 mkdir my-cv
@@ -18,11 +18,12 @@ adparo generate application first-cv
 adparo generate cv first-cv
 ```
 
-Open `applications/first-cv/output/cv.md` to see the result. `init` creates
-starter YAML, a default layout, and editor schemas. It initializes a Git
-repository if the directory is not already inside one. Use `adparo init
---skip-git` to skip Git setup, including when Git is not installed. It skips
-existing files, so you can rerun it to fill in missing files.
+Open `applications/first-cv/output/cv.md`. `init` creates starter YAML, a default
+layout, and editor schemas. It leaves existing files alone, so you can rerun it
+to fill in missing files.
+
+If the directory isn't already in a Git repository, `init` creates one. Run
+`adparo init --skip-git` if you don't have Git or don't want a repository.
 
 To add a job, replace `employers: []` in `data/experience.yml` with an entry
 like this, keeping the schema comment at the top:
@@ -48,7 +49,7 @@ With [Go](https://go.dev/dl/) 1.27.3 or later, build from the project root:
 go -C generator build -o adparo .
 ```
 
-If you prefer to install, from the project root:
+To install the CLI, run this from the project root:
 
 ```sh
 go -C generator install .
@@ -111,9 +112,8 @@ From the project root:
 `validate` checks required fields, IDs, references, dates, layouts, and include
 lists. `generate cv` writes to `applications/<name>/output/`.
 
-CV generation supports two formats: Markdown (`md`) and PDF (`pdf`).
-By default, MD is generated. Use `--format` or `-f` to specify
-the generated output file.
+`generate cv` writes Markdown (`md`) by default. Use `--format` or `-f`
+to choose PDF (`pdf`) or generate both formats.
 
 | Command                                               | Output               |
 | ----------------------------------------------------- | -------------------- |
@@ -121,9 +121,9 @@ the generated output file.
 | `./generator/adparo generate cv sample --format pdf`  | `cv.pdf`             |
 | `./generator/adparo generate cv sample --format both` | `cv.md` and `cv.pdf` |
 
-PDF output uses a single-column A4 style with embedded fonts and needs no
-external tools at runtime. It preserves line breaks, wraps long lines, and
-flows onto additional pages.
+PDFs use a single-column A4 layout with embedded fonts. The renderer runs
+without external tools. It preserves line breaks, wraps long lines, and adds
+pages as needed.
 
 `validate` and both `generate` subcommands look for `data/profile.yml` in your
 working directory and its parents. `init` uses the current directory. Pass
@@ -139,8 +139,9 @@ working directory and its parents. `init` uses the current directory. Pass
 3. Run `adparo validate`, then `adparo generate cv acme-backend`.
 
 An empty include list means "all" for positions, projects, skills, and
-certifications. Achievements must be listed under `include.achievements` and
-belong to an included project. An omitted or empty list renders no achievements.
+certifications. To include an achievement, list it under `include.achievements`
+and include its project. If you omit that list or leave it empty, the CV
+has no achievements.
 
 ### Tailor wording for an application
 
@@ -164,7 +165,7 @@ before sending the CV.
 
 ### Group skills in a layout
 
-Set `skill_groups` in a layout to group skills by category:
+Use `skill_groups` to choose which categories appear under each label:
 
 ```yaml
 skill_groups:
@@ -194,8 +195,9 @@ For example, save this as `templates/compact.tmpl`:
 The layout's `sections` list controls which blocks run and in what order. Each
 block receives the assembled CV data. See the
 [built-in template](generator/internal/cv/default.tmpl) for the available blocks
-and fields. adparo uses the built-in block for any section you leave out.
-Each override needs a body and cannot call another template.
+and fields. If you leave a section out of your template, adparo uses the
+built-in block for it. Each override needs a body and cannot call another
+template.
 
 Both formats use the same rendered Markdown. The PDF renderer supports headings,
 paragraphs, bold, emphasis, bullet lists, links, and dividers. It reports
@@ -203,8 +205,8 @@ unsupported constructs such as tables, images, and raw HTML.
 
 ## Skills
 
-These agent skills work with a personal adparo project. Install or copy them
-into your agent's skill directory; discovery and installation vary by agent.
+Install these skills using your agent's instructions, or copy them into its
+skill directory.
 
 - [`import-career-data`](skills/import-career-data/SKILL.md) maps a
   résumé or career notes into your YAML. For example: "Use
