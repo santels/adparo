@@ -1,54 +1,54 @@
 # yaml-language-server: $schema=../generator/internal/cli/setup/schemas/responsibilities.schema.json
 responsibilities:
-  - id: RESP-001
+  - id: technical-direction
     title: Technical direction
     statement: >-
       Provide technical direction across the engineering team, guide
       implementation decisions, and directly lead offshore developers and
       QA engineers.
     tags: [technical-leadership, team-guidance]
-  - id: RESP-002
+  - id: engineering-practices
     title: Architecture and engineering practices
     statement: >-
       Define application structure, engineering practices, and implementation
       patterns while contributing hands-on across the application.
     tags: [architecture, engineering-practices]
-  - id: RESP-003
+  - id: delivery-ownership
     title: Delivery ownership
     statement: >-
       Own delivery from inception through production, coordinating scope,
       risks, and stakeholder expectations across teams.
     tags: [delivery, stakeholder-management]
-  - id: RESP-004
+  - id: mentoring-hiring
     title: Mentoring and hiring
     statement: >-
       Mentor engineers, run technical interviews, and support growth into
       senior and lead roles.
     tags: [mentoring, hiring]
-  - id: RESP-005
+  - id: feature-delivery
     title: Feature delivery
     statement: >-
       Deliver features across frontend and backend, from implementation
       through release.
     tags: [feature-delivery]
-  - id: RESP-006
+  - id: service-ownership
     title: Service ownership and code quality
     statement: >-
       Own service quality for the team's area, including code review,
       testing practices, and production support.
     tags: [code-quality, service-ownership]
-  - id: RESP-007
+  - id: cross-team-work
     title: Cross-team collaboration
     statement: >-
       Work with product, design, and client stakeholders to turn requirements
       into implementable plans.
     tags: [collaboration]
-  - id: RESP-008
+  - id: app-development
     title: Application development
     statement: >-
       Build and maintain application features and internal integrations.
     tags: [application-development]
-  - id: RESP-009
+  - id: field-reporting
     title: Field data and reporting
     statement: >-
       Support field data collection and reporting workflows for client

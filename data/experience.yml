@@ -1,40 +1,40 @@
 # yaml-language-server: $schema=../generator/internal/cli/setup/schemas/experience.schema.json
 employers:
-  - id: EMP-001
+  - id: tau-tech
     name: Tau Technologies
     location: Metro Manila, Philippines
     positions:
-      - id: JOB-001
+      - id: tau-lead
         title: Lead Software Engineer
         start: "2024-07"
         end: null
         responsibility_ids:
-          - RESP-001
-          - RESP-002
-          - RESP-003
-          - RESP-004
+          - technical-direction
+          - engineering-practices
+          - delivery-ownership
+          - mentoring-hiring
         project_ids:
-          - PROJ-001
-      - id: JOB-002
+          - clinical-scheduling
+      - id: tau-senior
         title: Senior Software Engineer
         start: "2021-03"
         end: "2024-06"
         responsibility_ids:
-          - RESP-005
-          - RESP-006
-          - RESP-007
+          - feature-delivery
+          - service-ownership
+          - cross-team-work
         project_ids:
-          - PROJ-002
-  - id: EMP-002
+          - payments-reconciliation
+  - id: pi-digital
     name: Pi Digital
     location: Remote
     positions:
-      - id: JOB-003
+      - id: pi-engineer
         title: Software Engineer
         start: "2009-06"
         end: "2021-02"
         responsibility_ids:
-          - RESP-008
-          - RESP-009
+          - app-development
+          - field-reporting
         project_ids:
-          - PROJ-003
+          - aid-tracking

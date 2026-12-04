@@ -170,28 +170,50 @@ func TestLayoutValidation(t *testing.T) {
 func TestApplicationValidation(t *testing.T) {
 	t.Run("unknown include", func(t *testing.T) {
 		data, app, _ := loadSample(t)
-		app.Include.Projects = append(app.Include.Projects, "PROJ-404")
+		app.Include.Projects = append(app.Include.Projects, "missing-project")
 
 		errs, _ := ValidateApplication(data, app)
-		assertContains(t, errs, "unknown project PROJ-404")
+		assertContains(t, errs, "unknown project missing-project")
 	})
 
 	t.Run("duplicate include", func(t *testing.T) {
 		data, app, _ := loadSample(t)
-		app.Include.Skills = append(app.Include.Skills, "SKILL-001")
+		app.Include.Skills = append(app.Include.Skills, "angular")
 
 		errs, _ := ValidateApplication(data, app)
-		assertContains(t, errs, "duplicate skill SKILL-001")
+		assertContains(t, errs, "duplicate skill angular")
 	})
 
 	t.Run("achievement outside included projects", func(t *testing.T) {
 		data, app, _ := loadSample(t)
-		app.Include.Projects = []string{"PROJ-001"}
-		app.Include.Achievements = []string{"ACH-003"}
+		app.Include.Projects = []string{"clinical-scheduling"}
+		app.Include.Achievements = []string{"consolidated-payments"}
 
 		errs, _ := ValidateApplication(data, app)
-		assertContains(t, errs, "achievement ACH-003 belongs to project PROJ-002, which is not included")
+		assertContains(t, errs, "achievement consolidated-payments belongs to project payments-reconciliation, which is not included")
 	})
+}
+
+func TestValidateApplicationOverrides(t *testing.T) {
+	data, app, _ := loadSample(t)
+	blank := " "
+	app.Include.Positions = []string{"tau-lead"}
+	app.Include.Achievements = []string{"shipped-scheduling"}
+	app.Overrides = Overrides{
+		Summary: &blank,
+		Responsibilities: map[string]string{
+			"technical-direction": blank,
+			"feature-delivery":    "A rewrite for an excluded position.",
+			"missing":             "A rewrite for an unknown record.",
+		},
+		Achievements: map[string]string{"incident-response": "A rewrite for an excluded achievement."},
+	}
+	errs, _ := ValidateApplication(data, app)
+	assertContains(t, errs, "overrides.summary must not be blank")
+	assertContains(t, errs, `overrides.responsibilities["technical-direction"]: text must not be blank`)
+	assertContains(t, errs, `overrides.responsibilities["feature-delivery"]: record is not included`)
+	assertContains(t, errs, `overrides.responsibilities["missing"]: unknown record`)
+	assertContains(t, errs, `overrides.achievements["incident-response"]: record is not included`)
 }
 
 func TestValidateEmptySummaryVariant(t *testing.T) {
@@ -240,13 +262,13 @@ func TestBuildViewSample(t *testing.T) {
 	if len(view.Employers[0].Positions) != 2 {
 		t.Fatalf("positions = %+v", view.Employers[0].Positions)
 	}
-	if view.Employers[0].Positions[0].ID != "JOB-001" {
+	if view.Employers[0].Positions[0].ID != "tau-lead" {
 		t.Fatalf("first position = %q", view.Employers[0].Positions[0].ID)
 	}
 	if len(view.Employers[0].Positions[0].Responsibilities) != 4 {
 		t.Fatalf("responsibilities = %+v", view.Employers[0].Positions[0].Responsibilities)
 	}
-	if view.Employers[0].Positions[0].Responsibilities[0].ID != "RESP-001" {
+	if view.Employers[0].Positions[0].Responsibilities[0].ID != "technical-direction" {
 		t.Fatalf("first responsibility = %+v", view.Employers[0].Positions[0].Responsibilities[0])
 	}
 
@@ -263,7 +285,7 @@ func TestBuildViewSample(t *testing.T) {
 		t.Fatalf("project achievements = %+v", view.Projects[0].Achievements)
 	}
 	for _, achievement := range view.Projects[0].Achievements {
-		if achievement.ID == "ACH-005" {
+		if achievement.ID == "incident-response" {
 			t.Fatal("unselected achievement appeared in the view")
 		}
 	}
@@ -275,21 +297,21 @@ func TestBuildViewSample(t *testing.T) {
 
 func TestBuildViewIncludeOrder(t *testing.T) {
 	data, app, layout := loadSample(t)
-	app.Include.Projects = []string{"PROJ-003", "PROJ-001"}
+	app.Include.Projects = []string{"aid-tracking", "clinical-scheduling"}
 
 	view, err := BuildView(data, app, layout)
 	if err != nil {
 		t.Fatalf("BuildView: %v", err)
 	}
 
-	if len(view.Projects) != 2 || view.Projects[0].ID != "PROJ-003" || view.Projects[1].ID != "PROJ-001" {
+	if len(view.Projects) != 2 || view.Projects[0].ID != "aid-tracking" || view.Projects[1].ID != "clinical-scheduling" {
 		t.Fatalf("projects = %+v", view.Projects)
 	}
 }
 
 func TestBuildViewOrdersEmployersByVisiblePositions(t *testing.T) {
 	data, app, layout := loadSample(t)
-	app.Include.Positions = []string{"JOB-002", "JOB-003"}
+	app.Include.Positions = []string{"tau-senior", "pi-engineer"}
 	data.Experience.Employers[1].Positions[0].Start = "2023-01"
 
 	view, err := BuildView(data, app, layout)
@@ -325,7 +347,7 @@ func TestBuildViewEmptyIncludes(t *testing.T) {
 
 func TestBuildViewExplicitAchievement(t *testing.T) {
 	data, app, layout := loadSample(t)
-	app.Include.Achievements = []string{"ACH-005"}
+	app.Include.Achievements = []string{"incident-response"}
 	errs, _ := ValidateApplication(data, app)
 	if len(errs) != 0 {
 		t.Fatalf("ValidateApplication: %v", errs)
@@ -336,8 +358,8 @@ func TestBuildViewExplicitAchievement(t *testing.T) {
 		t.Fatalf("BuildView: %v", err)
 	}
 	achievements := view.Projects[0].Achievements
-	if len(achievements) != 1 || achievements[0].ID != "ACH-005" {
-		t.Fatalf("project achievements = %+v, want only ACH-005", achievements)
+	if len(achievements) != 1 || achievements[0].ID != "incident-response" {
+		t.Fatalf("project achievements = %+v, want only incident-response", achievements)
 	}
 }
 
@@ -371,7 +393,7 @@ func TestBuildViewOtherGroup(t *testing.T) {
 	if last.Label != "Other" {
 		t.Fatalf("last group = %+v", last)
 	}
-	if len(last.Skills) != 1 || last.Skills[0].ID != "SKILL-009" {
+	if len(last.Skills) != 1 || last.Skills[0].ID != "azure-ai" {
 		t.Fatalf("other skills = %+v", last.Skills)
 	}
 }
@@ -390,12 +412,44 @@ func TestBuildViewSummaryOverride(t *testing.T) {
 	}
 }
 
+func TestRenderApplicationOverrides(t *testing.T) {
+	data, app, layout := loadSample(t)
+	summary := "Tailored summary."
+	app.SummaryVariant = "balanced"
+	app.Overrides = Overrides{
+		Summary:          &summary,
+		Responsibilities: map[string]string{"technical-direction": "Tailored responsibility."},
+		Achievements:     map[string]string{"shipped-scheduling": "Tailored achievement."},
+	}
+	if errs, _ := ValidateApplication(data, app); len(errs) != 0 {
+		t.Fatalf("ValidateApplication: %v", errs)
+	}
+	view, err := BuildView(data, app, layout)
+	if err != nil {
+		t.Fatal(err)
+	}
+	md, err := RenderMarkdown(view)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{summary, "- Tailored responsibility.", "- Tailored achievement."} {
+		if !strings.Contains(md, want) {
+			t.Errorf("Markdown missing %q", want)
+		}
+	}
+	achievement, _ := career.NewIndex(data).Achievement("shipped-scheduling")
+	if view.Projects[0].Achievements[0].Statement != achievement.Statement ||
+		achievement.ShortStatement == "Tailored achievement." {
+		t.Fatal("override changed the full statement or original record")
+	}
+}
+
 func TestBuildViewUnknownReference(t *testing.T) {
 	data, app, layout := loadSample(t)
 	data.Responsibilities.Responsibilities = data.Responsibilities.Responsibilities[1:]
 
 	_, err := BuildView(data, app, layout)
-	if err == nil || !strings.Contains(err.Error(), "unknown responsibility RESP-001") {
+	if err == nil || !strings.Contains(err.Error(), "unknown responsibility technical-direction") {
 		t.Fatalf("error = %v", err)
 	}
 }

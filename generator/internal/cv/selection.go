@@ -16,17 +16,22 @@ func BuildView(
 ) (View, error) {
 	idx := career.NewIndex(data)
 
-	variant := app.SummaryVariant
-	if variant == "" {
-		variant = layout.SummaryVariant
-	}
-	if variant == "" {
-		return View{}, fmt.Errorf("no summary variant selected")
-	}
-
-	summary, err := lookupSummary(data, variant)
-	if err != nil {
-		return View{}, err
+	var summary string
+	if app.Overrides.Summary != nil {
+		summary = *app.Overrides.Summary
+	} else {
+		variant := app.SummaryVariant
+		if variant == "" {
+			variant = layout.SummaryVariant
+		}
+		if variant == "" {
+			return View{}, fmt.Errorf("no summary variant selected")
+		}
+		var err error
+		summary, err = lookupSummary(data, variant)
+		if err != nil {
+			return View{}, err
+		}
 	}
 
 	sections := layout.Sections
@@ -51,13 +56,13 @@ func BuildView(
 	)
 	v.SkillGroups = groupSkills(includedSkills, layout.SkillGroups)
 
-	employers, err := buildEmployers(data, idx, app.Include.Positions)
+	employers, err := buildEmployers(data, idx, app.Include.Positions, app.Overrides.Responsibilities)
 	if err != nil {
 		return View{}, err
 	}
 	v.Employers = employers
 
-	projects, err := buildProjects(data, idx, app.Include.Projects, app.Include.Achievements)
+	projects, err := buildProjects(data, idx, app.Include.Projects, app.Include.Achievements, app.Overrides.Achievements)
 	if err != nil {
 		return View{}, err
 	}
@@ -76,6 +81,7 @@ func buildEmployers(
 	data career.Data,
 	idx *career.Index,
 	wanted []string,
+	overrides map[string]string,
 ) ([]EmployerView, error) {
 	include := idSet(wanted)
 
@@ -94,6 +100,11 @@ func buildEmployers(
 			)
 			if err != nil {
 				return nil, fmt.Errorf("position %s: %w", position.ID, err)
+			}
+			for i, responsibility := range responsibilities {
+				if statement, ok := overrides[responsibility.ID]; ok {
+					responsibilities[i].Statement = statement
+				}
 			}
 
 			positions = append(positions, PositionView{
@@ -138,6 +149,7 @@ func buildProjects(
 	idx *career.Index,
 	wantedProjects []string,
 	wantedAchievements []string,
+	overrides map[string]string,
 ) ([]ProjectView, error) {
 	projects := selectProjects(data, wantedProjects)
 	achievementFilter := idSet(wantedAchievements)
@@ -158,6 +170,9 @@ func buildProjects(
 			achievement, ok := idx.Achievement(id)
 			if !ok {
 				return nil, fmt.Errorf("project %s: unknown achievement %s", project.ID, id)
+			}
+			if statement, ok := overrides[id]; ok {
+				achievement.ShortStatement = statement
 			}
 			achievements = append(achievements, achievement)
 		}

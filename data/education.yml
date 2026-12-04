@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=../generator/internal/cli/setup/schemas/education.schema.json
 education:
-  - id: EDU-001
+  - id: bachelor-science
     institution: The University
     degree: Bachelor of Science
     field: Computer Science

@@ -29,10 +29,10 @@ like this, keeping the schema comment at the top:
 
 ```yaml
 employers:
-  - id: EMP-001
+  - id: example-co
     name: Example Company
     positions:
-      - id: JOB-001
+      - id: example-engineer
         title: Software Engineer
         start: "2024-07"
 ```
@@ -74,6 +74,7 @@ Go installs `adparo` to `GOBIN`, or `GOPATH/bin` if `GOBIN` is unset. Make sure 
 | `generator/`                 | The Go CLI, its built-in template, and PDF renderer.                                                   |
 
 Career records reference each other by ID. adparo derives reverse links from those references.
+Use short, readable slugs for new IDs, such as `clinical-scheduling`.
 
 ### Editor validation
 
@@ -140,6 +141,26 @@ working directory and its parents. `init` uses the current directory. Pass
 An empty include list means "all" for positions, projects, skills, and
 certifications. Achievements must be listed under `include.achievements` and
 belong to an included project. An omitted or empty list renders no achievements.
+
+### Tailor wording for an application
+
+Put wording specific to a role in its `cv.yml`:
+
+```yaml
+overrides:
+  summary: "Lead software engineer with experience delivering clinical software."
+  responsibilities:
+    technical-direction: "Set technical direction for the engineering team."
+  achievements:
+    shipped-scheduling: "Led delivery of a clinical scheduling platform."
+```
+
+The summary override takes precedence over the selected summary variant.
+Responsibility overrides replace the statement; achievement overrides replace
+the short statement used by the built-in CV. Omitted overrides use the career
+records as written. Override text must be non-blank, and each statement must
+refer to an included record. Review rewrites against the shared career records
+before sending the CV.
 
 ### Group skills in a layout
 

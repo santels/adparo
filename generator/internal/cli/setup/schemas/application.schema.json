@@ -7,6 +7,15 @@
   "properties": {
     "layout": {"type": "string", "pattern": "\\S", "description": "Name of a layout in layouts/."},
     "summary_variant": {"type": "string", "description": "Optional override of the layout's summary variant."},
+    "overrides": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "summary": {"type": "string", "pattern": "\\S"},
+        "responsibilities": {"$ref": "#/$defs/statements"},
+        "achievements": {"$ref": "#/$defs/statements", "description": "Replacements for the short achievement statements."}
+      }
+    },
     "include": {
       "type": "object",
       "additionalProperties": false,
@@ -20,6 +29,11 @@
     }
   },
   "$defs": {
-    "ids": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "\\S"}}
+    "ids": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "\\S"}},
+    "statements": {
+      "type": "object",
+      "propertyNames": {"pattern": "\\S"},
+      "additionalProperties": {"type": "string", "pattern": "\\S"}
+    }
   }
 }

@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=../generator/internal/cli/setup/schemas/profile.schema.json
 profile:
-  id: PROFILE-001
+  id: alex-rivera
   name: Alex Rivera
   location: Metro Manila, Philippines
   headline: Lead Software Engineer

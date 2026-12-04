@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=../generator/internal/cli/setup/schemas/projects.schema.json
 projects:
-  - id: PROJ-001
+  - id: clinical-scheduling
     name: Clinical Scheduling Platform
     role: Technical Lead
     description: >-
@@ -11,20 +11,20 @@ projects:
       start: "2024-07"
       end: null
     technology_ids:
-      - SKILL-001
-      - SKILL-002
-      - SKILL-004
-      - SKILL-005
-      - SKILL-006
-      - SKILL-008
-      - SKILL-010
-      - SKILL-011
-      - SKILL-012
+      - angular
+      - typescript
+      - dotnet
+      - csharp
+      - azure
+      - azure-sql
+      - app-architecture
+      - tech-leadership
+      - mentoring
     achievement_ids:
-      - ACH-001
-      - ACH-002
-      - ACH-005
-  - id: PROJ-002
+      - shipped-scheduling
+      - architecture-reviews
+      - incident-response
+  - id: payments-reconciliation
     name: Payments Reconciliation Service
     role: Senior Software Engineer
     description: >-
@@ -34,14 +34,14 @@ projects:
       start: "2021-03"
       end: "2024-06"
     technology_ids:
-      - SKILL-004
-      - SKILL-005
-      - SKILL-006
-      - SKILL-007
-      - SKILL-008
+      - dotnet
+      - csharp
+      - azure
+      - azure-functions
+      - azure-sql
     achievement_ids:
-      - ACH-003
-  - id: PROJ-003
+      - consolidated-payments
+  - id: aid-tracking
     name: Aid Distribution Tracking
     role: Software Engineer
     description: >-
@@ -52,11 +52,11 @@ projects:
       start: "2018-06"
       end: "2021-02"
     technology_ids:
-      - SKILL-001
-      - SKILL-002
-      - SKILL-003
-      - SKILL-006
-      - SKILL-007
-      - SKILL-009
+      - angular
+      - typescript
+      - vue
+      - azure
+      - azure-functions
+      - azure-ai
     achievement_ids:
-      - ACH-004
+      - offline-field-tools

@@ -1,11 +1,11 @@
 # yaml-language-server: $schema=../generator/internal/cli/setup/schemas/certifications.schema.json
 certifications:
-  - id: CERT-001
+  - id: azure-ai-engineer
     name: "Microsoft Certified: Azure AI Engineer Associate"
     issuer: Microsoft
-  - id: CERT-002
+  - id: azure-developer
     name: "Microsoft Certified: Azure Developer Associate"
     issuer: Microsoft
-  - id: CERT-003
+  - id: azure-fundamentals
     name: "Microsoft Certified: Azure Fundamentals"
     issuer: Microsoft

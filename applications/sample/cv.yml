@@ -2,32 +2,32 @@
 layout: default
 include:
   positions:
-    - JOB-001
-    - JOB-002
-    - JOB-003
+    - tau-lead
+    - tau-senior
+    - pi-engineer
   projects:
-    - PROJ-001
-    - PROJ-002
-    - PROJ-003
+    - clinical-scheduling
+    - payments-reconciliation
+    - aid-tracking
   achievements:
-    - ACH-001
-    - ACH-002
-    - ACH-003
-    - ACH-004
+    - shipped-scheduling
+    - architecture-reviews
+    - consolidated-payments
+    - offline-field-tools
   skills:
-    - SKILL-001
-    - SKILL-002
-    - SKILL-003
-    - SKILL-004
-    - SKILL-005
-    - SKILL-006
-    - SKILL-007
-    - SKILL-008
-    - SKILL-009
-    - SKILL-010
-    - SKILL-011
-    - SKILL-012
+    - angular
+    - typescript
+    - vue
+    - dotnet
+    - csharp
+    - azure
+    - azure-functions
+    - azure-sql
+    - azure-ai
+    - app-architecture
+    - tech-leadership
+    - mentoring
   certifications:
-    - CERT-001
-    - CERT-002
-    - CERT-003
+    - azure-ai-engineer
+    - azure-developer
+    - azure-fundamentals

@@ -3,6 +3,8 @@ package cv
 import (
 	"adparo/internal/career"
 	"fmt"
+	"maps"
+	"slices"
 	"strings"
 )
 
@@ -91,6 +93,7 @@ func ValidateApplication(d career.Data, app ApplicationFile) (errs, warnings []s
 		includedProjects[project.ID] = true
 	}
 
+	includedAchievements := map[string]bool{}
 	for _, id := range app.Include.Achievements {
 		if _, ok := idx.Achievement(id); !ok {
 			continue
@@ -105,10 +108,45 @@ func ValidateApplication(d career.Data, app ApplicationFile) (errs, warnings []s
 				"achievement %s belongs to project %s, which is not included",
 				id, projectID,
 			))
+			continue
 		}
+		includedAchievements[id] = true
 	}
 
+	if app.Overrides.Summary != nil && strings.TrimSpace(*app.Overrides.Summary) == "" {
+		errs = append(errs, "overrides.summary must not be blank")
+	}
+	if len(app.Overrides.Responsibilities) > 0 {
+		includedPositions := idSet(app.Include.Positions)
+		includedResponsibilities := map[string]bool{}
+		for _, employer := range d.Experience.Employers {
+			for _, position := range employer.Positions {
+				if len(includedPositions) == 0 || includedPositions[position.ID] {
+					for _, id := range position.ResponsibilityIDs {
+						includedResponsibilities[id] = true
+					}
+				}
+			}
+		}
+		checkOverrides("responsibilities", app.Overrides.Responsibilities, exists(idx.Responsibility), includedResponsibilities, &errs)
+	}
+	checkOverrides("achievements", app.Overrides.Achievements, exists(idx.Achievement), includedAchievements, &errs)
+
 	return errs, warnings
+}
+
+func checkOverrides(kind string, overrides map[string]string, exists func(string) bool, included map[string]bool, errs *[]string) {
+	for _, id := range slices.Sorted(maps.Keys(overrides)) {
+		field := fmt.Sprintf("overrides.%s[%q]", kind, id)
+		switch {
+		case !exists(id):
+			*errs = append(*errs, field+": unknown record")
+		case !included[id]:
+			*errs = append(*errs, field+": record is not included")
+		case strings.TrimSpace(overrides[id]) == "":
+			*errs = append(*errs, field+": text must not be blank")
+		}
+	}
 }
 
 func lookupSummary(d career.Data, variant string) (string, error) {

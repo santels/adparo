@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=../generator/internal/cli/setup/schemas/achievements.schema.json
 achievements:
-  - id: ACH-001
+  - id: shipped-scheduling
     title: Led delivery of the clinical scheduling platform
     statement: >-
       Led delivery of the clinical scheduling platform from inception through
@@ -9,9 +9,9 @@ achievements:
     short_statement: >-
       Led delivery from inception through production rollout across a
       multi-site clinic network.
-    skill_ids: [SKILL-011]
+    skill_ids: [tech-leadership]
     tags: [technical-leadership, delivery, healthcare]
-  - id: ACH-002
+  - id: architecture-reviews
     title: Introduced architecture and review practices
     statement: >-
       Introduced architecture decision records, review practices, and shared
@@ -19,9 +19,9 @@ achievements:
     short_statement: >-
       Introduced architecture and review practices that reduced rework
       across teams.
-    skill_ids: [SKILL-010]
+    skill_ids: [app-architecture]
     tags: [architecture, engineering-practices]
-  - id: ACH-003
+  - id: consolidated-payments
     title: Consolidated payments reconciliation
     statement: >-
       Replaced fragmented reconciliation jobs with a single service, an
@@ -30,9 +30,9 @@ achievements:
     short_statement: >-
       Replaced fragmented reconciliation jobs with one auditable service and
       an exception workflow.
-    skill_ids: [SKILL-004, SKILL-008]
+    skill_ids: [dotnet, azure-sql]
     tags: [finance, integration, data]
-  - id: ACH-004
+  - id: offline-field-tools
     title: Delivered offline-capable field tooling
     statement: >-
       Delivered offline-capable field data collection with multilingual
@@ -41,14 +41,14 @@ achievements:
     short_statement: >-
       Delivered offline-capable field tooling and multilingual support for
       aid teams.
-    skill_ids: [SKILL-001, SKILL-009]
+    skill_ids: [angular, azure-ai]
     tags: [humanitarian, field-data, accessibility]
-  - id: ACH-005
+  - id: incident-response
     title: Led production incident response
     statement: >-
       Led the response to a production scheduling incident, coordinating
       rollback, data repair, and a follow-up reliability review.
     short_statement: >-
       Led production incident response and reliability follow-up.
-    skill_ids: [SKILL-006]
+    skill_ids: [azure]
     tags: [reliability, incident-response]

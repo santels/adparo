@@ -15,9 +15,16 @@ type SkillGroup struct {
 }
 
 type ApplicationFile struct {
-	Layout         string  `yaml:"layout"`
-	SummaryVariant string  `yaml:"summary_variant"`
-	Include        Include `yaml:"include"`
+	Layout         string    `yaml:"layout"`
+	SummaryVariant string    `yaml:"summary_variant"`
+	Include        Include   `yaml:"include"`
+	Overrides      Overrides `yaml:"overrides"`
+}
+
+type Overrides struct {
+	Summary          *string           `yaml:"summary"`
+	Responsibilities map[string]string `yaml:"responsibilities"`
+	Achievements     map[string]string `yaml:"achievements"`
 }
 
 type Include struct {

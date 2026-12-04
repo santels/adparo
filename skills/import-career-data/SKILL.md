@@ -16,11 +16,13 @@ Use the source the user provides to populate an initialized adparo project's
    and unrated records. Identify possible duplicates and conflicting facts;
    ask the user before changing or merging those records. Replace the
    placeholders created by `adparo init` only with supported information.
-3. Map supported facts into the appropriate YAML files. Generate unique IDs
-   consistent with existing records. Use `YYYY-MM` for dates and preserve
+3. Map supported facts into the appropriate YAML files. Use short, unique
+   slugs for new IDs. Use `YYYY-MM` for dates and preserve
    the distinction between a current position and an unknown end date.
    Summaries and short statements may be written from supported facts, but
-   must not add claims, dates, qualifications, or metrics.
+   must not add claims, dates, qualifications, or metrics. When identifying
+   a skill's category, think of putting an identifiable tag on it. This
+   will help in grouping skills into relevant groups later.
 4. Link each responsibility and project to exactly one position, and each
    achievement to exactly one project. An achievement's `skill_ids`, if used,
    must also appear in its project's `technology_ids`. Ask about missing
@@ -29,7 +31,11 @@ Use the source the user provides to populate an initialized adparo project's
 5. Write only supported changes to `data/`, preserving schema directives.
    Keep the source and application configurations unchanged. Do not copy
    private source material elsewhere unless the user asks.
-6. Add `skill_groups` in `layouts/default.yml`, identify the categories based on what the user has provided, and add any missing skills to `data/skills.yml`. If the user has not provided enough information to identify skill groups, ask for clarification. If the user does not know, leave the skill groups empty and report them as pending.
+6. Add `skill_groups` in `layouts/default.yml`, identify the categories based only
+   what the user has provided, and add any missing skills to `data/skills.yml`.
+   If the user has not provided enough information to identify skill groups,
+   ask for clarification. If the user does not know, leave the skill groups empty
+   and report them as pending.
 7. Run `adparo validate` from the project root. Fix errors caused by the
    import using supported facts. Report pre-existing errors or anything
    requiring the user's input rather than changing unrelated records.

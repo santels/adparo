@@ -1,38 +1,38 @@
 # yaml-language-server: $schema=../generator/internal/cli/setup/schemas/skills.schema.json
 skills:
-  - id: SKILL-001
+  - id: angular
     name: Angular
     category: frontend
-  - id: SKILL-002
+  - id: typescript
     name: TypeScript
     category: frontend
-  - id: SKILL-003
+  - id: vue
     name: Vue
     category: frontend
-  - id: SKILL-004
+  - id: dotnet
     name: .NET
     category: backend
-  - id: SKILL-005
+  - id: csharp
     name: C#
     category: backend
-  - id: SKILL-006
+  - id: azure
     name: Azure
     category: cloud
-  - id: SKILL-007
+  - id: azure-functions
     name: Azure Functions
     category: cloud
-  - id: SKILL-008
+  - id: azure-sql
     name: Azure SQL
     category: data
-  - id: SKILL-009
+  - id: azure-ai
     name: Azure AI Services
     category: ai
-  - id: SKILL-010
+  - id: app-architecture
     name: Application architecture
     category: architecture
-  - id: SKILL-011
+  - id: tech-leadership
     name: Technical leadership
     category: leadership
-  - id: SKILL-012
+  - id: mentoring
     name: Mentoring
     category: leadership
