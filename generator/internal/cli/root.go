@@ -13,15 +13,30 @@ import (
 
 func ResolveRoot(cmd *cobra.Command) (string, error) {
 	root, err := cmd.Flags().GetString("root")
-	if err != nil || root != "" {
-		return root, err
+	if err != nil {
+		return "", err
 	}
 
-	start, err := os.Getwd()
-	if err != nil {
-		return "", fmt.Errorf("get working directory: %w", err)
+	if root == "" {
+		start, err := os.Getwd()
+		if err != nil {
+			return "", fmt.Errorf("get working directory: %w", err)
+		}
+		root, err = findRoot(start)
+		if err != nil {
+			return "", err
+		}
 	}
-	return findRoot(start)
+
+	dir, err := os.OpenRoot(root)
+	if err != nil {
+		return "", fmt.Errorf("open project directory %q: %w", root, err)
+	}
+	defer func() { _ = dir.Close() }()
+	if err := CheckProjectFormat(dir); err != nil {
+		return "", err
+	}
+	return root, nil
 }
 
 func findRoot(start string) (string, error) {

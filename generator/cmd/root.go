@@ -4,13 +4,17 @@ Copyright © 2026 Andrew Santelices <dev@sntlcs.com>
 package cmd
 
 import (
+	"adparo/internal/cli"
 	"adparo/internal/cli/generate"
 	"adparo/internal/cli/setup"
 	"adparo/internal/cli/validate"
+	"fmt"
 	"os"
 
 	"github.com/spf13/cobra"
 )
+
+var releaseVersion = "development"
 
 var rootCmd = &cobra.Command{
 	Use:   "adparo",
@@ -43,4 +47,13 @@ func init() {
 	rootCmd.AddCommand(generate.NewCommand())
 	rootCmd.AddCommand(setup.NewCommand())
 	rootCmd.AddCommand(validate.NewCommand())
+	rootCmd.AddCommand(&cobra.Command{
+		Use:   "version",
+		Short: "Show the CLI release and supported project format",
+		Args:  cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			_, err := fmt.Fprintf(cmd.OutOrStdout(), "CLI release: %s\nSupported project format: %s\n", releaseVersion, cli.SupportedProjectFormat)
+			return err
+		},
+	})
 }

@@ -70,4 +70,7 @@ func TestInitSkipGit(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(dir, "data", "profile.yml")); err != nil {
 		t.Fatal(err)
 	}
+	if got, err := os.ReadFile(filepath.Join(dir, ".adparorc")); err != nil || string(got) != "1.0.0\n" {
+		t.Fatalf(".adparorc = %q, %v; want 1.0.0 followed by a newline", got, err)
+	}
 }

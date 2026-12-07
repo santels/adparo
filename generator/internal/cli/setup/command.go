@@ -1,6 +1,7 @@
 package setup
 
 import (
+	"adparo/internal/cli"
 	"adparo/internal/utils"
 	"embed"
 	"errors"
@@ -63,6 +64,10 @@ func runInit(cmd *cobra.Command, _ []string) error {
 	}
 	defer func() { _ = root.Close() }()
 
+	if err := cli.CheckProjectFormat(root); err != nil {
+		return err
+	}
+
 	skipGit, err := cmd.Flags().GetBool("skip-git")
 	if err != nil {
 		return err
@@ -110,6 +115,9 @@ func runInit(cmd *cobra.Command, _ []string) error {
 		if err := writeStarter(cmd, root, file.path, []byte(directive+file.content)); err != nil {
 			return err
 		}
+	}
+	if err := writeStarter(cmd, root, cli.ProjectFormatFile, []byte(cli.UnmarkedProjectFormat+"\n")); err != nil {
+		return err
 	}
 	cmd.Println("Edit data/profile.yml to start your CV. You can also use the agent skill `import-career-data` to import your career data from a source.")
 	return nil

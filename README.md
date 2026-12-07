@@ -3,11 +3,14 @@
 Generate tailored CVs in Markdown or PDF from YAML. Keep your career records in `data/`
 and give each application its own layout and list of records to include.
 
+The adparo repo contains the CLI and a [fictional sample CV](#validate-and-generate).
+Run `adparo init` outside the adparo checkout to set up a separate Git repo
+for your own career records, layouts, and application files.
+
 ## Get started
 
-[Generate the sample CV](#validate-and-generate) using the fictional records
-in this repo. To make your own CV, [install the CLI](#installation) and start
-in a separate directory:
+[Install the CLI](#installation), then run these commands from a directory
+outside any existing Git repo:
 
 ```sh
 mkdir my-cv
@@ -22,8 +25,9 @@ Open `applications/first-cv/output/cv.md`. `init` creates starter YAML, a defaul
 layout, and editor schemas. It leaves existing files alone, so you can rerun it
 to fill in missing files.
 
-If the directory isn't already in a Git repository, `init` creates one. Run
-`adparo init --skip-git` if you don't have Git or don't want a repository.
+Commit your CV files in the new repo as you update them. If the directory
+already belongs to a Git repo, `init` skips Git setup. Run `adparo init --skip-git`
+if you want to skip that step or don't have Git installed.
 
 To add a job, replace `employers: []` in `data/experience.yml` with an entry
 like this, keeping the schema comment at the top:
@@ -43,13 +47,15 @@ and other lists empty while you put together your first CV.
 
 ## Installation
 
-With [Go](https://go.dev/dl/) 1.27.3 or later, build from the project root:
+With [Go](https://go.dev/dl/) 1.27.3 or later, build from the root of the adparo
+checkout. This puts the binary at `generator/adparo` so you can try the sample:
 
 ```bash
 go -C generator build -o adparo .
 ```
 
-To install the CLI, run this from the project root:
+To use the `adparo` command from your own CV repo, install it from the adparo
+checkout:
 
 ```sh
 go -C generator install .
@@ -57,10 +63,17 @@ go -C generator install .
 
 Go installs `adparo` to `GOBIN`, or `GOPATH/bin` if `GOBIN` is unset. Make sure that directory is on your `PATH`.
 
+Run `adparo version` to see the CLI release and the project format it supports.
+Local builds report `development`.
+
 ## Structure
+
+The adparo checkout has sample versions of these files. Its `generator/`
+directory contains the Go CLI, its built-in template, and the PDF renderer.
 
 | Path                         | What it contains                                                                                       |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `.adparorc`                  | The format version of your CV project files.                                                           |
 | `data/profile.yml`           | Set your name, location, headline, contact details, and summary variants.                              |
 | `data/experience.yml`        | List employers and dated positions, with IDs for each position's responsibilities and projects.        |
 | `data/responsibilities.yml`  | Describe the responsibilities that positions can reference.                                            |
@@ -72,10 +85,29 @@ Go installs `adparo` to `GOBIN`, or `GOPATH/bin` if `GOBIN` is unset. Make sure 
 | `layouts/<name>.yml`         | The sections to render, their order, the summary variant, and skill groups.                            |
 | `applications/<name>/cv.yml` | The layout and records to include in one application.                                                  |
 | `templates/<filename>`       | Optional section overrides for both output formats.                                                    |
-| `generator/`                 | The Go CLI, its built-in template, and PDF renderer.                                                   |
 
 Career records reference each other by ID. adparo derives reverse links from those references.
 Use short, readable slugs for new IDs, such as `clinical-scheduling`.
+
+### Project format version
+
+`.adparorc` records the format your career records, layouts, application files,
+and custom templates use. CLI releases have their own version numbers.
+Several CLI releases can support the same project format.
+
+Commit `.adparorc` alongside your CV files. It contains one version, such as
+`1.0.0`. If the file is missing, adparo assumes `1.0.0`. Rerun `adparo init`
+to add it without changing your CV files.
+
+The CLI checks the version before running `init`, `validate`, or either
+`generate` command. The major version must match, and your project's minor
+version can't be higher than the one the CLI supports. Patch differences
+don't matter. If adparo reports a mismatch, use a CLI that supports your
+project format.
+
+Installing a newer CLI doesn't change your project format. When you start
+using a feature that requires a newer format, update `.adparorc` in the same
+commit as the affected files.
 
 ### Editor validation
 
@@ -100,20 +132,25 @@ that span records or files.
 
 ## Usage
 
+Run `adparo` from your own CV repo. Examples that use `./generator/adparo`
+run from the adparo checkout against `applications/sample/`.
+
 ### Validate and generate
 
-From the project root:
+To try the sample, [build the CLI](#installation) and run these commands from
+the root of the adparo checkout:
 
 ```bash
 ./generator/adparo validate
 ./generator/adparo generate cv sample
 ```
 
-`validate` checks required fields, IDs, references, dates, layouts, and include
-lists. `generate cv` writes to `applications/<name>/output/`.
+In your own CV repo, use `adparo validate` to check required fields, IDs,
+references, dates, layouts, and include lists. Pass your application name to
+`adparo generate cv` to write the CV to `applications/<name>/output/`.
 
-`generate cv` writes Markdown (`md`) by default. Use `--format` or `-f`
-to choose PDF (`pdf`) or generate both formats.
+The default is Markdown (`md`). Use `--format` or `-f` for PDF (`pdf`) or
+both formats.
 
 | Command                                               | Output               |
 | ----------------------------------------------------- | -------------------- |
@@ -157,9 +194,9 @@ overrides:
 ```
 
 The summary override takes precedence over the selected summary variant.
-Responsibility overrides replace the statement; achievement overrides replace
-the short statement used by the built-in CV. Omitted overrides use the career
-records as written. Override text must be non-blank, and each statement must
+You can replace a responsibility statement or the short achievement statement
+used by the built-in CV. If you leave out an override, adparo uses the wording
+from your career records. Override text can't be blank, and each statement must
 refer to an included record. Review rewrites against the shared career records
 before sending the CV.
 
@@ -192,12 +229,11 @@ For example, save this as `templates/compact.tmpl`:
 ./generator/adparo generate cv sample --template compact.tmpl
 ```
 
-The layout's `sections` list controls which blocks run and in what order. Each
-block receives the assembled CV data. See the
-[built-in template](generator/internal/cv/default.tmpl) for the available blocks
-and fields. If you leave a section out of your template, adparo uses the
-built-in block for it. Each override needs a body and cannot call another
-template.
+The layout's `sections` list sets the order and decides which blocks run.
+Each block receives the assembled CV data. The
+[built-in template](generator/internal/cv/default.tmpl) lists the blocks and
+fields and supplies a block for any section you don't override. Each override
+needs a body and cannot call another template.
 
 Both formats use the same rendered Markdown. The PDF renderer supports headings,
 paragraphs, bold, emphasis, bullet lists, links, and dividers. It reports
